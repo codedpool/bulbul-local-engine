@@ -267,6 +267,185 @@
         "model": "model.int8.onnx",
         "tokens": "tokens.txt"
       }
+    },
+    {
+      "id": "qwen3-asr-0.6b-gguf",
+      "name": "Qwen3-ASR 0.6B (GPU)",
+      "claims": "Speech recognition for 30 languages and 22 Chinese dialects, built to balance accuracy and speed.",
+      "backend": "llamacpp",
+      "type": "qwen3_asr",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Qwen team, Alibaba Cloud",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "ggml-org/Qwen3-ASR-0.6B-GGUF",
+        "files": [
+          "Qwen3-ASR-0.6B-Q8_0.gguf",
+          "mmproj-Qwen3-ASR-0.6B-Q8_0.gguf"
+        ]
+      },
+      "layout": {
+        "model": "Qwen3-ASR-0.6B-Q8_0.gguf",
+        "mmproj": "mmproj-Qwen3-ASR-0.6B-Q8_0.gguf"
+      }
+    },
+    {
+      "id": "qwen3-asr-1.7b",
+      "name": "Qwen3-ASR 1.7B",
+      "claims": "The larger Qwen3-ASR; its makers call it state of the art among open speech models, across 30 languages.",
+      "backend": "llamacpp",
+      "type": "qwen3_asr",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Qwen team, Alibaba Cloud",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "ggml-org/Qwen3-ASR-1.7B-GGUF",
+        "files": [
+          "Qwen3-ASR-1.7B-Q8_0.gguf",
+          "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf"
+        ]
+      },
+      "layout": {
+        "model": "Qwen3-ASR-1.7B-Q8_0.gguf",
+        "mmproj": "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf"
+      }
+    },
+    {
+      "id": "voxtral-mini-3b",
+      "name": "Voxtral Mini 3B",
+      "claims": "A language model that hears: strong transcription in eight languages including Hindi, with automatic language detection.",
+      "backend": "llamacpp",
+      "type": "voxtral",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "it",
+        "pt",
+        "nl",
+        "hi"
+      ],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Mistral AI",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "ggml-org/Voxtral-Mini-3B-2507-GGUF",
+        "files": [
+          "Voxtral-Mini-3B-2507-Q4_K_M.gguf",
+          "mmproj-Voxtral-Mini-3B-2507-Q8_0.gguf"
+        ]
+      },
+      "layout": {
+        "model": "Voxtral-Mini-3B-2507-Q4_K_M.gguf",
+        "mmproj": "mmproj-Voxtral-Mini-3B-2507-Q8_0.gguf"
+      }
+    },
+    {
+      "id": "cohere-transcribe-2-nano",
+      "name": "Cohere Transcribe 2 Nano",
+      "claims": "A 450M-parameter model for 14 languages that detects which one is spoken.",
+      "backend": "llamacpp",
+      "type": "cohere_asr",
+      "languages": [
+        "ar",
+        "de",
+        "el",
+        "en",
+        "es",
+        "fr",
+        "it",
+        "ja",
+        "ko",
+        "nl",
+        "pl",
+        "pt",
+        "vi",
+        "zh"
+      ],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Cohere Labs",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "ggml-org/cohere-transcribe-2.0-nano-GGUF",
+        "files": [
+          "cohere-transcribe-2.0-nano-Q8_0.gguf",
+          "mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf"
+        ]
+      },
+      "layout": {
+        "model": "cohere-transcribe-2.0-nano-Q8_0.gguf",
+        "mmproj": "mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf"
+      }
+    },
+    {
+      "id": "cohere-transcribe-2",
+      "name": "Cohere Transcribe 2",
+      "claims": "A 2B-parameter model for 14 languages that detects which one is spoken.",
+      "backend": "llamacpp",
+      "type": "cohere_asr",
+      "languages": [
+        "ar",
+        "de",
+        "el",
+        "en",
+        "es",
+        "fr",
+        "it",
+        "ja",
+        "ko",
+        "nl",
+        "pl",
+        "pt",
+        "vi",
+        "zh"
+      ],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Cohere Labs",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "ggml-org/cohere-transcribe-2.0-GGUF",
+        "files": [
+          "cohere-transcribe-2.0-Q8_0.gguf",
+          "mmproj-cohere-transcribe-2.0-Q8_0.gguf"
+        ]
+      },
+      "layout": {
+        "model": "cohere-transcribe-2.0-Q8_0.gguf",
+        "mmproj": "mmproj-cohere-transcribe-2.0-Q8_0.gguf"
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": 1,
-  "generated": "2026-11-13",
+  "version": 2,
+  "generated": "2026-12-31",
   "models": [
     {
       "id": "moonshine-tiny-en",
@@ -455,6 +455,240 @@
       },
       "download_bytes": 292571207,
       "disk_bytes": 365438543
+    },
+    {
+      "id": "qwen3-asr-0.6b-gguf",
+      "name": "Qwen3-ASR 0.6B (GPU)",
+      "claims": "Speech recognition for 30 languages and 22 Chinese dialects, built to balance accuracy and speed.",
+      "backend": "llamacpp",
+      "type": "qwen3_asr",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Qwen team, Alibaba Cloud",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF/resolve/b98bf4381df3b400b929dcaff0dc83b6dafe221b",
+        "files": [
+          {
+            "path": "Qwen3-ASR-0.6B-Q8_0.gguf",
+            "size": 804749536,
+            "sha256": "05c9e10cecb37f6fc0cac0e786195dba82f12c15021f0b8a09473dbf3b6f090d"
+          },
+          {
+            "path": "mmproj-Qwen3-ASR-0.6B-Q8_0.gguf",
+            "size": 214392544,
+            "sha256": "3b5e371a03e7d14bc1b5a66f38ff3c5eec3a99b3f96deb72b3814da9adafb16d"
+          }
+        ]
+      },
+      "layout": {
+        "model": "Qwen3-ASR-0.6B-Q8_0.gguf",
+        "mmproj": "mmproj-Qwen3-ASR-0.6B-Q8_0.gguf"
+      },
+      "download_bytes": 1019142080,
+      "disk_bytes": 1019142080
+    },
+    {
+      "id": "qwen3-asr-1.7b",
+      "name": "Qwen3-ASR 1.7B",
+      "claims": "The larger Qwen3-ASR; its makers call it state of the art among open speech models, across 30 languages.",
+      "backend": "llamacpp",
+      "type": "qwen3_asr",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Qwen team, Alibaba Cloud",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF/resolve/3b2c29585c2180452ccb14d3b6b58127f352400d",
+        "files": [
+          {
+            "path": "Qwen3-ASR-1.7B-Q8_0.gguf",
+            "size": 2165035232,
+            "sha256": "cd5f5ce9d7c9c03ff47d54d7f2726e63a39e61e3001640c5d08b6e4d3aed1e6d"
+          },
+          {
+            "path": "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf",
+            "size": 355709376,
+            "sha256": "24eaf9a96fa94fe36ed0c1de68d44cccdb3f2229ee614e5b1b5bab951bc37883"
+          }
+        ]
+      },
+      "layout": {
+        "model": "Qwen3-ASR-1.7B-Q8_0.gguf",
+        "mmproj": "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf"
+      },
+      "download_bytes": 2520744608,
+      "disk_bytes": 2520744608
+    },
+    {
+      "id": "voxtral-mini-3b",
+      "name": "Voxtral Mini 3B",
+      "claims": "A language model that hears: strong transcription in eight languages including Hindi, with automatic language detection.",
+      "backend": "llamacpp",
+      "type": "voxtral",
+      "languages": [
+        "en",
+        "fr",
+        "de",
+        "es",
+        "it",
+        "pt",
+        "nl",
+        "hi"
+      ],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Mistral AI",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/ggml-org/Voxtral-Mini-3B-2507-GGUF/resolve/20616573013f28229fff61de74359d3eeff61f6a",
+        "files": [
+          {
+            "path": "Voxtral-Mini-3B-2507-Q4_K_M.gguf",
+            "size": 2473001920,
+            "sha256": "4705be8ec22ca23d12632f4b4a3691faa95917d90a06d3cf3c3ec0e91958f1a8"
+          },
+          {
+            "path": "mmproj-Voxtral-Mini-3B-2507-Q8_0.gguf",
+            "size": 715714080,
+            "sha256": "4f24c4ef3ce929d02ed9d1cfb050ae9a7365f057c0ddec0d489580982ebe0d02"
+          }
+        ]
+      },
+      "layout": {
+        "model": "Voxtral-Mini-3B-2507-Q4_K_M.gguf",
+        "mmproj": "mmproj-Voxtral-Mini-3B-2507-Q8_0.gguf"
+      },
+      "download_bytes": 3188716000,
+      "disk_bytes": 3188716000
+    },
+    {
+      "id": "cohere-transcribe-2-nano",
+      "name": "Cohere Transcribe 2 Nano",
+      "claims": "A 450M-parameter model for 14 languages that detects which one is spoken.",
+      "backend": "llamacpp",
+      "type": "cohere_asr",
+      "languages": [
+        "ar",
+        "de",
+        "el",
+        "en",
+        "es",
+        "fr",
+        "it",
+        "ja",
+        "ko",
+        "nl",
+        "pl",
+        "pt",
+        "vi",
+        "zh"
+      ],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Cohere Labs",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/ggml-org/cohere-transcribe-2.0-nano-GGUF/resolve/b136349f147af4160b079e667e00601eda37a4a8",
+        "files": [
+          {
+            "path": "cohere-transcribe-2.0-nano-Q8_0.gguf",
+            "size": 89564544,
+            "sha256": "f74c2d3aad7fd4d21a35d4f073c52f773174f23f08e45714310defbc5ca711b7"
+          },
+          {
+            "path": "mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf",
+            "size": 383457888,
+            "sha256": "8d63b09ac86cea21f190e35a3e7dabd0a1357499590fa9c7984c6e72c51ef90c"
+          }
+        ]
+      },
+      "layout": {
+        "model": "cohere-transcribe-2.0-nano-Q8_0.gguf",
+        "mmproj": "mmproj-cohere-transcribe-2.0-nano-Q8_0.gguf"
+      },
+      "download_bytes": 473022432,
+      "disk_bytes": 473022432
+    },
+    {
+      "id": "cohere-transcribe-2",
+      "name": "Cohere Transcribe 2",
+      "claims": "A 2B-parameter model for 14 languages that detects which one is spoken.",
+      "backend": "llamacpp",
+      "type": "cohere_asr",
+      "languages": [
+        "ar",
+        "de",
+        "el",
+        "en",
+        "es",
+        "fr",
+        "it",
+        "ja",
+        "ko",
+        "nl",
+        "pl",
+        "pt",
+        "vi",
+        "zh"
+      ],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Cohere Labs",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/ggml-org/cohere-transcribe-2.0-GGUF/resolve/b26fe47af11efd31155c56ae45299a56840fcfb8",
+        "files": [
+          {
+            "path": "cohere-transcribe-2.0-Q8_0.gguf",
+            "size": 160930880,
+            "sha256": "5f116bff673ecc27741874ee67d1a21e81afac19ea6bdf0444a49d91dbf1077b"
+          },
+          {
+            "path": "mmproj-cohere-transcribe-2.0-Q8_0.gguf",
+            "size": 2105130240,
+            "sha256": "0e454afa0be67a1bd0b9bd9ee04ddd3edaec613a0ba709d0ef9b067000b94a7a"
+          }
+        ]
+      },
+      "layout": {
+        "model": "cohere-transcribe-2.0-Q8_0.gguf",
+        "mmproj": "mmproj-cohere-transcribe-2.0-Q8_0.gguf"
+      },
+      "download_bytes": 2266061120,
+      "disk_bytes": 2266061120
     }
   ]
 }
