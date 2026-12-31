@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (c) 2026 Romanch Roshan Singh
 
-//! Getting the speech worker program onto the user's computer, safely.
+//! Getting the speech engine program onto the user's computer, safely.
 //!
-//! The worker is not shipped inside Bulbul's installer; it is downloaded the
+//! The engine is not shipped inside Bulbul's installer; it is downloaded the
 //! first time someone chooses an on-device model. Because it's a program the
 //! app will run, it is held to a higher standard than a model file:
 //!
-//! 1. A small **manifest** lists the worker for each platform with its hashes.
+//! 1. A small **manifest** lists the engine for each platform with its hashes.
 //!    The manifest is **signed** (minisign) and checked against a public key
 //!    built into the app, so nothing the download host serves can change what
 //!    gets installed.
@@ -27,7 +27,17 @@ use sha2::Digest;
 use crate::menu::RemoteFile;
 use crate::download::{hex, CancelToken, HashWriter, Installer, Phase, Progress, ProgressFn};
 use crate::error::{Error, Result};
-use crate::worker_protocol::PROTOCOL_VERSION;
+use bulbul_engine_protocol::PROTOCOL_VERSION;
+
+pub const MANIFEST_URL: &str = "https://github.com/codedpool/bulbul-local-engine/releases/download/engine/engine-manifest.json";
+const ENGINE_KEY: &str = include_str!("../engine.pub");
+const LIVE: &str = "engine-v2";
+const PREVIOUS: &str = ".engine-v2-previous";
+
+pub fn engine_file_name() -> &'static str {
+    if cfg!(windows) { "bulbul-engine.exe" } else { "bulbul-engine" }
+}
+
 
 pub const MANIFEST_SCHEMA: u32 = 1;
 
@@ -37,9 +47,9 @@ pub const ENGINE_ID: &str = "engine";
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EngineManifest {
     pub schema: u32,
-    /// Version of the worker program, e.g. `0.1.0`.
+    /// Version of the engine program, e.g. `0.1.0`.
     pub version: String,
-    /// The protocol version the worker speaks; must equal ours.
+    /// The protocol version the engine speaks; must equal ours.
     pub protocol: u32,
     /// Per platform, keyed like `windows-x86_64` (see [`platform_key`]).
     pub assets: BTreeMap<String, EngineAsset>,
@@ -47,12 +57,12 @@ pub struct EngineManifest {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EngineAsset {
-    /// Where to download the gzip-compressed worker.
+    /// Where to download the gzip-compressed engine.
     pub url: String,
     /// Size and sha256 of that download.
     pub size: u64,
     pub sha256: String,
-    /// Size and sha256 of the worker program once unpacked.
+    /// Size and sha256 of the engine program once unpacked.
     pub exe_size: u64,
     pub exe_sha256: String,
 }
@@ -99,7 +109,7 @@ fn is_sha256(s: &str) -> bool {
     s.len() == 64 && s.chars().all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
 }
 
-/// Which build of the worker this computer needs, e.g. `windows-x86_64`.
+/// Which build of the engine this computer needs, e.g. `windows-x86_64`.
 pub fn platform_key() -> Option<&'static str> {
     Some(match (std::env::consts::OS, std::env::consts::ARCH) {
         ("windows", "x86_64") => "windows-x86_64",
@@ -112,7 +122,7 @@ pub fn platform_key() -> Option<&'static str> {
     })
 }
 
-/// File name of the worker program on this platform.
+/// File name of the engine program on this platform.
 pub fn worker_file_name() -> &'static str {
     if cfg!(windows) {
         "bulbul-engine-sherpa.exe"
@@ -123,7 +133,7 @@ pub fn worker_file_name() -> &'static str {
 
 /// Checks a minisign signature over `manifest`. Both the public key and the
 /// signature are the base64-wrapped minisign text files the Tauri updater
-/// uses, so the same key that signs app updates can sign the engine manifest.
+/// uses. The engine has its own dedicated key.
 pub fn verify_manifest(manifest: &[u8], signature_b64: &str, public_key_b64: &str) -> Result<()> {
     let text = |b64: &str, what: &str| -> Result<String> {
         let raw = base64::engine::general_purpose::STANDARD
@@ -139,7 +149,7 @@ pub fn verify_manifest(manifest: &[u8], signature_b64: &str, public_key_b64: &st
         .map_err(|_| Error::Engine("the signature doesn't match, so the file was rejected".into()))
 }
 
-/// Reads the protocol version out of `bulbul-engine-sherpa --version` output.
+/// Reads the protocol version out of `bulbul-engine --version` output.
 pub fn parse_version_output(out: &str) -> Option<u32> {
     let mut words = out.split_whitespace();
     while let Some(w) = words.next() {
@@ -150,37 +160,128 @@ pub fn parse_version_output(out: &str) -> Option<u32> {
     None
 }
 
-/// Runs the worker with `--version` and confirms it speaks our protocol.
-pub async fn check_worker_version(exe: &Path) -> Result<()> {
+/// Runs the engine with `--version` and confirms it speaks our protocol.
+pub async fn check_engine_version(exe: &Path, version: &str) -> Result<()> {
     let mut cmd = tokio::process::Command::new(exe);
     cmd.arg("--version").env_clear().kill_on_drop(true);
     #[cfg(windows)]
     cmd.creation_flags(0x0800_0000);
     let out = tokio::time::timeout(std::time::Duration::from_secs(15), cmd.output())
         .await
-        .map_err(|_| Error::Timeout("the new speech worker didn't answer --version".into()))?
-        .map_err(|e| Error::WorkerGone(format!("couldn't run the new speech worker: {e}")))?;
+        .map_err(|_| Error::Timeout("the new speech engine didn't answer --version".into()))?
+        .map_err(|e| Error::WorkerGone(format!("couldn't run the new speech engine: {e}")))?;
     if !out.status.success() {
-        return Err(Error::WorkerGone("the new speech worker exited with an error".into()));
+        return Err(Error::WorkerGone("the new speech engine exited with an error".into()));
     }
-    match parse_version_output(&String::from_utf8_lossy(&out.stdout)) {
+    let line = String::from_utf8_lossy(&out.stdout);
+    if line.trim() != format!("bulbul-engine {version} protocol {PROTOCOL_VERSION}") {
+        return Err(Error::Engine("engine identity or version differs from its signed manifest".into()));
+    }
+    match parse_version_output(&line) {
         Some(v) if v == PROTOCOL_VERSION => Ok(()),
         Some(v) => Err(Error::Engine(format!(
-            "the downloaded speech worker speaks protocol {v}, this app speaks {PROTOCOL_VERSION}"
+            "the downloaded speech engine speaks protocol {v}, this app speaks {PROTOCOL_VERSION}"
         ))),
-        None => Err(Error::Engine("the downloaded speech worker didn't report its version".into())),
+        None => Err(Error::Engine("the downloaded speech engine didn't report its version".into())),
     }
 }
 
+/// Unforgeable through the public API: only a valid engine signature creates this value.
+pub struct VerifiedUpdate {
+    manifest: EngineManifest,
+    json: Vec<u8>,
+    signature: String,
+}
+
+impl VerifiedUpdate {
+    fn decode(json: Vec<u8>, signature: String) -> Result<Self> {
+        verify_manifest(&json, &signature, ENGINE_KEY)?;
+        let manifest = EngineManifest::parse(&json)?;
+        if manifest.protocol != PROTOCOL_VERSION || !manifest.assets.contains_key(platform_key().unwrap_or("")) {
+            return Err(Error::Unsupported("incompatible engine protocol or platform".into()));
+        }
+        Ok(Self { manifest, json, signature })
+    }
+
+    pub fn version(&self) -> &str { &self.manifest.version }
+
+    /// Call only with the old host stopped and the app's installation lock held.
+    pub async fn install(&self, installer: &Installer, data: &Path, cancel: &CancelToken, progress: ProgressFn) -> Result<PathBuf> {
+        let dest = data.join(LIVE);
+        if !dest.exists() && data.join(PREVIOUS).exists() {
+            rollback(data)?;
+        }
+        if dest.exists() {
+            let installed = installed_update(&dest)?;
+            if crate::menu::version_at_least(installed.version(), self.version()) {
+                return verified_binary(&dest, &installed);
+            }
+        }
+        installer.stage_engine(&self.manifest, Some((&self.json, &self.signature)), &dest, cancel, progress).await
+    }
+}
+
+fn installed_update(dir: &Path) -> Result<VerifiedUpdate> {
+    let json = std::fs::read(dir.join("manifest.json")).map_err(|e| Error::io(dir, e))?;
+    let sig = std::fs::read_to_string(dir.join("manifest.json.sig")).map_err(|e| Error::io(dir, e))?;
+    VerifiedUpdate::decode(json, sig)
+}
+
+fn verified_binary(dir: &Path, installed: &VerifiedUpdate) -> Result<PathBuf> {
+    let exe = dir.join(engine_file_name());
+    let asset = &installed.manifest.assets[platform_key().unwrap()];
+    if crate::download::sha256_file(&exe, &CancelToken::new())? != asset.exe_sha256 {
+        return Err(Error::HashMismatch { file: exe.display().to_string() });
+    }
+    Ok(exe)
+}
+
+/// Works offline. Also recovers from interruption between the two directory renames.
+pub fn installed_engine(data: &Path) -> Result<PathBuf> {
+    let dir = data.join(LIVE);
+    if !dir.exists() && data.join(PREVIOUS).exists() { return rollback(data); }
+    verified_binary(&dir, &installed_update(&dir)?)
+}
+
+/// Stop the failed host first. Restore only a signed, hash-matching predecessor.
+pub fn rollback(data: &Path) -> Result<PathBuf> {
+    let old = data.join(PREVIOUS);
+    verified_binary(&old, &installed_update(&old)?)?;
+    let dest = data.join(LIVE);
+    let failed = data.join(".engine-v2-failed");
+    if dest.exists() {
+        if failed.exists() { std::fs::remove_dir_all(&failed).map_err(|e| Error::io(&failed, e))?; }
+        std::fs::rename(&dest, &failed).map_err(|e| Error::io(&dest, e))?;
+    }
+    if let Err(e) = std::fs::rename(&old, &dest) {
+        if failed.exists() { let _ = std::fs::rename(&failed, &dest); }
+        return Err(Error::io(&old, e));
+    }
+    Ok(dest.join(engine_file_name()))
+}
+
 impl Installer {
-    /// Installs the worker described by a **verified** `manifest` into
+    pub async fn engine_update(&self) -> Result<VerifiedUpdate> {
+        let json = self.fetch_small(MANIFEST_URL, 1024 * 1024).await?;
+        let sig = self.fetch_small(&format!("{MANIFEST_URL}.sig"), 4096).await?;
+        let sig = String::from_utf8(sig).map_err(|_| Error::Engine("invalid signature encoding".into()))?;
+        VerifiedUpdate::decode(json, sig)
+    }
+
+    #[cfg(test)]
+    async fn install_engine(&self, manifest: &EngineManifest, dest: &Path, cancel: &CancelToken, cb: ProgressFn) -> Result<PathBuf> {
+        self.stage_engine(manifest, None, dest, cancel, cb).await
+    }
+
+    /// Installs the engine described by a **verified** `manifest` into
     /// `dest_dir`, replacing any previous copy. Returns the program's path.
     ///
     /// The caller must have run [`verify_manifest`] on the manifest's bytes
     /// first; this function trusts what the manifest says.
-    pub async fn install_engine(
+    async fn stage_engine(
         &self,
         manifest: &EngineManifest,
+        proof: Option<(&[u8], &str)>,
         dest_dir: &Path,
         cancel: &CancelToken,
         on_progress: ProgressFn,
@@ -198,11 +299,11 @@ impl Installer {
             .clone();
 
         let parent = dest_dir.parent().ok_or_else(|| Error::Engine("the engine folder has no parent".into()))?;
-        let work = parent.join(".engine-work");
+        let work = parent.join(".engine-v2-work");
         std::fs::create_dir_all(&work).map_err(|e| Error::io(&work, e))?;
-        self.ensure_space(&work, asset.size + asset.exe_size)?;
+        self.ensure_space(&work, asset.size.saturating_add(asset.exe_size))?;
 
-        // 1. Download the compressed worker (resumable, hash-checked).
+        // 1. Download the compressed engine (resumable, hash-checked).
         let gz = work.join("engine.gz");
         let listed = RemoteFile { path: "engine.gz".into(), size: asset.size, sha256: asset.sha256.clone() };
         self.download_verified(&asset.url, &gz, &listed, cancel, ENGINE_ID, on_progress.clone()).await?;
@@ -211,7 +312,7 @@ impl Installer {
         let staged_dir = work.join("new");
         let _ = std::fs::remove_dir_all(&staged_dir);
         std::fs::create_dir_all(&staged_dir).map_err(|e| Error::io(&staged_dir, e))?;
-        let exe = staged_dir.join(worker_file_name());
+        let exe = staged_dir.join(engine_file_name());
         {
             let (gz, exe, asset, cancel) = (gz.clone(), exe.clone(), asset.clone(), cancel.clone());
             let progress = on_progress.clone();
@@ -222,13 +323,22 @@ impl Installer {
 
         // 3. It has to run, and speak our protocol.
         if !self.skip_smoke_test {
-            check_worker_version(&exe).await?;
+            check_engine_version(&exe, &manifest.version).await?;
         }
 
-        // 4. Swap it in. The old copy is only removed once the new one is in place.
-        let old = parent.join(".engine-old");
-        let _ = std::fs::remove_dir_all(&old);
+        if let Some((json, signature)) = proof {
+            for (name, bytes) in [("manifest.json", json), ("manifest.json.sig", signature.as_bytes())] {
+                let path = staged_dir.join(name);
+                std::fs::write(&path, bytes).map_err(|e| Error::io(&path, e))?;
+            }
+        }
+        // 4. Retain the previous verified directory for app-level handshake rollback.
+        let old = parent.join(PREVIOUS);
+        if cancel.is_cancelled() { return Err(Error::Cancelled); }
         if dest_dir.exists() {
+            if old.exists() {
+                std::fs::remove_dir_all(&old).map_err(|e| Error::io(&old, e))?;
+            }
             std::fs::rename(dest_dir, &old).map_err(|e| Error::io(dest_dir, e))?;
         }
         if let Err(e) = std::fs::rename(&staged_dir, dest_dir) {
@@ -238,11 +348,10 @@ impl Installer {
             }
             return Err(Error::io(dest_dir, e));
         }
-        let _ = std::fs::remove_dir_all(&old);
         let _ = std::fs::remove_dir_all(&work);
 
         on_progress(Progress { model_id: ENGINE_ID.into(), phase: Phase::Done, bytes_done: asset.exe_size, bytes_total: asset.exe_size });
-        Ok(dest_dir.join(worker_file_name()))
+        Ok(dest_dir.join(engine_file_name()))
     }
 }
 
@@ -429,11 +538,11 @@ mod tests {
         let cb: ProgressFn = Arc::new(move |e| p.lock().unwrap().push(e.phase));
         let path = installer(tmp.path()).install_engine(&m, &dest, &CancelToken::new(), cb).await.unwrap();
 
-        assert_eq!(path, dest.join(worker_file_name()));
+        assert_eq!(path, dest.join(engine_file_name()));
         assert_eq!(std::fs::read(&path).unwrap(), exe);
         assert!(!dest.join("old-marker").exists(), "the old copy was replaced");
-        assert!(!tmp.path().join(".engine-work").exists());
-        assert!(!tmp.path().join(".engine-old").exists());
+        assert!(!tmp.path().join(".engine-v2-work").exists());
+        assert!(tmp.path().join(PREVIOUS).join("old-marker").exists());
         let phases = phases.lock().unwrap();
         assert!(phases.contains(&Phase::Downloading) && phases.contains(&Phase::Unpacking));
         assert_eq!(phases.last(), Some(&Phase::Done));
@@ -516,11 +625,11 @@ mod tests {
         assert_eq!(std::fs::read(dest.join("keep-me")).unwrap(), b"working engine");
     }
 
-    /// Needs the real worker: `BULBUL_STT_WORKER=<path> cargo test -- --ignored`.
+    /// Needs the real engine: `BULBUL_ENGINE_EXE=<path> cargo test -- --ignored`.
     #[tokio::test]
     #[ignore]
-    async fn the_real_worker_passes_the_version_check() {
-        let path = std::env::var("BULBUL_STT_WORKER").expect("set BULBUL_STT_WORKER to the worker program");
-        check_worker_version(Path::new(&path)).await.unwrap();
+    async fn the_real_engine_passes_the_version_check() {
+        let path = std::env::var("BULBUL_ENGINE_EXE").expect("set BULBUL_ENGINE_EXE to the engine program");
+        check_engine_version(Path::new(&path), env!("CARGO_PKG_VERSION")).await.unwrap();
     }
 }
