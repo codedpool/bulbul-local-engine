@@ -1,12 +1,12 @@
 # Android engine handoff
 
-The [0.2.0 build](https://github.com/codedpool/bulbul-local-engine/actions/runs/52994585230) passed the native dependencies, export and ELF alignment checks. The downloaded ZIP and its contents were verified against the generated checksums.
+The [0.2.1 build](https://github.com/codedpool/bulbul-local-engine/actions/runs/52999059788) passed the native dependencies, export and ELF alignment checks. The downloaded ZIP and its contents were verified against the generated checksums. The 22-entry mobile menu includes Vaani Tiny Hindi and Whisper Base Kannada. Use the filtered menu from the ZIP for mobile model selection.
 
 | Pin | Value |
 |---|---|
-| Engine commit | `061e3ccf5f4c17b85ca4a9885a370c548b630bbc` |
-| Inner ZIP | `bulbul-engine-0.2.0-android-arm64-v8a.zip` |
-| SHA-256 | `e972739fdd7e0c92fee44cdfd27f9d4f98f14c7a0891dfc52cc37215d065517b` |
+| Engine commit | `aed3826bb41a6e4e6199ef4321a9276fbbd534f1` |
+| Inner ZIP | `bulbul-engine-0.2.1-android-arm64-v8a.zip` |
+| SHA-256 | `e884c72ccae129da224f7261eaa472d3150f25926ce3b4167b63b9154d61680f` |
 
 Run the **Android arm64 engine** workflow on the engine commit to ship. It targets arm64-v8a, API 26 and higher. It builds the Rust core for aarch64-linux-android as a compile check. The app links that crate from the same pinned Git revision. The Rust build output is not a standalone Android app.
 
