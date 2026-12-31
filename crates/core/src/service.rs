@@ -19,7 +19,7 @@ use crate::backend::{Backend, Backends, InstalledModel};
 use crate::chunk::max_chunk_seconds;
 use crate::components::{ComponentStore, Components};
 use crate::custom_store::{CustomModel, CustomStore};
-use crate::delivery::{fetch_newer, newest};
+use crate::delivery::{fetch_newer, generations, newest};
 use crate::download::{CancelToken, Installer, ProgressFn};
 use crate::engine::worker_file_name;
 use crate::error::{Error, Result};
@@ -46,7 +46,7 @@ struct Programs {
     cache: PathBuf,
     /// The runner's Python, packages and environments.
     runner_data: PathBuf,
-    components: RwLock<Arc<Components>>,
+    components: RwLock<Vec<Arc<Components>>>,
     store: ComponentStore,
     beside: Option<PathBuf>,
 }
@@ -57,11 +57,12 @@ impl Programs {
         if let Some(p) = local.filter(|p| p.is_file()) {
             return Some(p);
         }
-        self.components().find("sherpa", "cpu").and_then(|c| self.store.program(c))
+        self.installed("sherpa", "cpu")
     }
 
     fn installed(&self, name: &str, variant: &str) -> Option<PathBuf> {
-        self.components().find(name, variant).and_then(|c| self.store.program(c))
+        self.components.read().unwrap_or_else(|e| e.into_inner()).iter()
+            .find_map(|list| list.find(name, variant).and_then(|c| self.store.program(c)))
     }
 
     /// The downloads a server backend needs here: the graphics build and the
@@ -103,8 +104,24 @@ impl Programs {
         }
     }
 
+    fn ready(&self, backend: &str, model_type: &str) -> bool {
+        match backend {
+            "sherpa" => self.sherpa().is_some(),
+            RUNNER if is_safe_id(model_type) => self.runner_root().is_some_and(|root| {
+                let adapter = root.join("adapters").join(model_type);
+                adapter.join("adapter.py").is_file()
+                    && python_env::installed_python(&self.runner_data, &adapter).is_some()
+            }),
+            LLAMA | WHISPER => {
+                let server = self.server(backend);
+                server.cpu.is_some() || server.gpu.is_some()
+            }
+            _ => false,
+        }
+    }
+
     fn components(&self) -> Arc<Components> {
-        self.components.read().unwrap_or_else(|e| e.into_inner()).clone()
+        self.components.read().unwrap_or_else(|e| e.into_inner())[0].clone()
     }
 }
 
@@ -115,7 +132,7 @@ impl Backends for Registry {
         match backend {
             "sherpa" => ModelKind::parse(model_type).is_some(),
             // The servers read the model type from the file itself.
-            LLAMA | WHISPER => !self.0.variants(backend).is_empty(),
+            LLAMA | WHISPER => self.0.ready(backend, model_type) || !self.0.variants(backend).is_empty(),
             RUNNER => self.0.has_adapter(model_type),
             _ => false,
         }
@@ -145,6 +162,8 @@ pub struct Service {
     registry: Arc<Registry>,
     session: Arc<Session>,
     custom: Mutex<CustomStore>,
+    refresh_lock: tokio::sync::Mutex<()>,
+    provisioning: tokio::sync::Mutex<()>,
     downloads: Mutex<HashMap<String, CancelToken>>,
     /// CPU threads; 0 lets the backend decide.
     threads: AtomicU32,
@@ -153,6 +172,18 @@ pub struct Service {
 /// A lock that a panic elsewhere doesn't make unusable.
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+struct Reservation {
+    service: Arc<Service>,
+    id: String,
+    cancel: CancelToken,
+}
+
+impl Drop for Reservation {
+    fn drop(&mut self) {
+        lock(&self.service.downloads).remove(&self.id);
+    }
 }
 
 impl Service {
@@ -164,7 +195,7 @@ impl Service {
         let programs = Arc::new(Programs {
             cache: cache.clone(),
             runner_data: data_dir.join(RUNNER),
-            components: RwLock::new(Arc::new(newest(&cache, Components::bundled()?))),
+            components: RwLock::new(generations(&cache, Components::bundled()?).into_iter().map(Arc::new).collect()),
             store: ComponentStore::new(data_dir.join("backends")),
             beside,
         });
@@ -179,6 +210,8 @@ impl Service {
             registry,
             session,
             custom: Mutex::new(CustomStore::open(data_dir.join("custom.json"))?),
+            refresh_lock: Default::default(),
+            provisioning: Default::default(),
             downloads: Mutex::new(HashMap::new()),
             threads: AtomicU32::new(0),
         }))
@@ -190,9 +223,10 @@ impl Service {
 
     /// Takes a newer published menu and component list, if there are any.
     pub async fn refresh(&self) -> Result<()> {
+        let _refresh = self.refresh_lock.lock().await;
         let have = self.programs.components().version;
         if let Some(c) = fetch_newer::<Components>(&self.installer, &self.cache, have).await? {
-            *self.programs.components.write().unwrap_or_else(|e| e.into_inner()) = Arc::new(c);
+            self.programs.components.write().unwrap_or_else(|e| e.into_inner()).insert(0, Arc::new(c));
         }
         let have = self.current_menu().version;
         if let Some(m) = fetch_newer::<Menu>(&self.installer, &self.cache, have).await? {
@@ -213,7 +247,12 @@ impl Service {
             out.push(self.describe(m)?);
         }
         for c in lock(&self.custom).all() {
-            out.push(describe_custom(c));
+            let mut entry = describe_custom(c);
+            entry.downloading = lock(&self.downloads).contains_key(&c.id);
+            if entry.status == ModelStatus::Installed && !self.programs.ready(&c.backend, &c.model_type) {
+                entry.status = ModelStatus::DependenciesMissing;
+            }
+            out.push(entry);
         }
         Ok(out)
     }
@@ -223,10 +262,14 @@ impl Service {
         let (status, verified) = match store.status(m)? {
             Status::NotInstalled => (ModelStatus::NotInstalled, false),
             Status::Incomplete => (ModelStatus::Incomplete, false),
+            Status::Installed { verified: false } if store.stale_manifest(m)? =>
+                (ModelStatus::RepairRequired, false),
+            Status::Installed { verified } if !self.programs.ready(&m.backend, &m.model_type) =>
+                (ModelStatus::DependenciesMissing, verified),
             Status::Installed { verified } => (ModelStatus::Installed, verified),
         };
         let partial_bytes = match status {
-            ModelStatus::Installed => 0,
+            ModelStatus::Installed | ModelStatus::DependenciesMissing => 0,
             _ => store.disk_usage(&m.id)?,
         };
         Ok(MenuEntry {
@@ -255,28 +298,51 @@ impl Service {
         })
     }
 
-    /// Downloads the model's backend if needed, then the model.
-    pub async fn install(&self, id: &str, on_progress: ProgressFn) -> Result<()> {
-        let menu = self.current_menu();
-        let entry = menu.get(id)?;
-        if !self.registry.supports(&entry.backend, &entry.model_type) {
-            return Err(Error::Unsupported(format!("this engine can't run {}", entry.name)));
-        }
-        let cancel = CancelToken::new();
-        {
+    /// Reserve synchronously so a following Cancel always sees the token.
+    pub fn install(self: &Arc<Self>, id: &str, progress: ProgressFn)
+        -> impl std::future::Future<Output = Result<()>> + Send + 'static + use<>
+    {
+        let reservation = {
             let mut downloads = lock(&self.downloads);
             if downloads.contains_key(id) {
-                return Err(Error::Engine(format!("{} is already downloading", entry.name)));
+                Err(Error::Engine(format!("{id} is already downloading")))
+            } else {
+                let cancel = CancelToken::new();
+                downloads.insert(id.to_owned(), cancel.clone());
+                Ok(Reservation { service: self.clone(), id: id.to_owned(), cancel })
             }
-            downloads.insert(id.to_string(), cancel.clone());
+        };
+        async move {
+            let job = reservation?;
+            job.service.install_reserved(&job.id, &job.cancel, progress).await
         }
-        let result = async {
-            self.ensure_backend(&entry.backend, &entry.model_type, &cancel, on_progress.clone()).await?;
-            self.installer.install(entry, &cancel, on_progress).await
+    }
+
+    async fn install_reserved(&self, id: &str, cancel: &CancelToken, progress: ProgressFn) -> Result<()> {
+        let menu = self.current_menu();
+        let custom = lock(&self.custom).get(id).cloned();
+        let (backend, kind) = if let Some(c) = &custom {
+            c.paths()?;
+            (&c.backend, &c.model_type)
+        } else {
+            let entry = menu.get(id)?;
+            (&entry.backend, &entry.model_type)
+        };
+        if !self.registry.supports(backend, kind) {
+            return Err(Error::Unsupported(format!("this engine can't run {id}")));
         }
-        .await;
-        lock(&self.downloads).remove(id);
-        result
+        {
+            // Shared archives and Python environments have one writer. Model
+            // downloads run independently once their dependencies are ready.
+            let _guard = self.provisioning.lock().await;
+            if cancel.is_cancelled() { return Err(Error::Cancelled); }
+            if !self.programs.ready(backend, kind) || matches!(backend.as_str(), LLAMA | WHISPER) {
+                self.ensure_backend(backend, kind, cancel, progress.clone()).await?;
+            }
+        }
+        if cancel.is_cancelled() { return Err(Error::Cancelled); }
+        if custom.is_some() { return Ok(()); }
+        self.installer.install(menu.get(id)?, cancel, progress).await
     }
 
     async fn ensure_backend(
@@ -371,8 +437,10 @@ impl Service {
         let menu = self.current_menu();
         let entry = menu.get(id)?;
         let store = self.installer.store();
-        if !matches!(store.status(entry)?, Status::Installed { .. }) {
-            return Err(Error::NotInstalled(entry.id.clone()));
+        match store.status(entry)? {
+            Status::Installed { verified: true } => {}
+            Status::Installed { verified: false } if !store.stale_manifest(entry)? => {}
+            _ => return Err(Error::NotInstalled(entry.id.clone())),
         }
         let mut paths = BTreeMap::new();
         for role in entry.layout.keys() {

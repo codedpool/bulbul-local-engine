@@ -13,7 +13,7 @@ use bulbul_engine_core::custom_store::CustomModel;
 use bulbul_engine_core::service::Service;
 use bulbul_engine_core::{Audio, Error, Phase, Progress, ProgressFn};
 use bulbul_engine_protocol::{decode_request, frame, ErrorKind, Request, Response, PROTOCOL_VERSION};
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, OwnedSemaphorePermit, Semaphore};
 
 use crate::output::{Sender, Writer};
 
@@ -22,7 +22,7 @@ enum Job {
     Load(String),
     Unload,
     Delete(String),
-    Transcribe { sample_rate: u32, language: Option<String>, payload: Vec<u8> },
+    Transcribe { sample_rate: u32, language: Option<String>, payload: Vec<u8>, _budget: OwnedSemaphorePermit },
 }
 
 /// Serves until the app closes the pipe or asks to shut down. Returns the
@@ -33,14 +33,14 @@ pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
     let writer = Writer::start();
     let out = writer.sender();
 
-    let (frames_tx, mut frames) = mpsc::unbounded_channel::<(Vec<u8>, Vec<u8>)>();
+    let (frames_tx, mut frames) = mpsc::channel::<(Vec<u8>, Vec<u8>)>(1);
     // A plain thread: a blocked read must not hold up shutting down.
     std::thread::spawn(move || {
         let mut input = std::io::stdin().lock();
         loop {
             match frame::read(&mut input) {
                 Ok(Some(f)) => {
-                    if frames_tx.send(f).is_err() {
+                    if frames_tx.blocking_send(f).is_err() {
                         return;
                     }
                 }
@@ -53,9 +53,12 @@ pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
         }
     });
 
-    let (jobs, job_queue) = mpsc::unbounded_channel::<(u64, Job)>();
+    let (jobs, job_queue) = mpsc::channel::<(u64, Job)>(8);
     tokio::spawn(run_jobs(service.clone(), out.clone(), job_queue));
 
+    let budget = Arc::new(Semaphore::new(frame::MAX_PAYLOAD_BYTES));
+    let background = Arc::new(Semaphore::new(8));
+    let mut ready = false;
     while let Some((json, payload)) = frames.recv().await {
         let (seq, request) = match decode_request(&json) {
             Ok(r) => r,
@@ -64,19 +67,41 @@ pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
                 continue;
             }
         };
+        if !ready && !matches!(request, Request::Hello { .. } | Request::Shutdown) {
+            out.error(seq, ErrorKind::Unsupported, "send hello before any work");
+            continue;
+        }
+        let permit = if matches!(request, Request::Install { .. } | Request::Menu { refresh: true }) {
+            let Ok(slot) = background.clone().try_acquire_owned() else {
+                out.error(seq, ErrorKind::Busy, "too many background operations");
+                continue;
+            };
+            Some(slot)
+        } else {
+            None
+        };
         let queue = |job| {
-            // Only fails once the job task is gone, at shutdown.
-            let _ = jobs.send((seq, job));
+            if jobs.try_send((seq, job)).is_err() {
+                out.error(seq, ErrorKind::Busy, "model queue full");
+            }
         };
         match request {
-            Request::Hello { .. } => out.send(
-                seq,
-                &Response::Ready { protocol: PROTOCOL_VERSION, engine_version: env!("CARGO_PKG_VERSION").into() },
-            ),
+            Request::Hello { protocol } => {
+                ready = protocol == PROTOCOL_VERSION;
+                if !ready {
+                    out.error(seq, ErrorKind::Unsupported, format!("expected protocol {PROTOCOL_VERSION}"));
+                    continue;
+                }
+                out.send(
+                    seq,
+                    &Response::Ready { protocol: PROTOCOL_VERSION, engine_version: env!("CARGO_PKG_VERSION").into() },
+                );
+            }
             Request::Menu { refresh: false } => send_menu(&service, &out, seq),
             Request::Menu { refresh: true } => {
                 let (service, out) = (service.clone(), out.clone());
                 tokio::spawn(async move {
+                    let _permit = permit;
                     // Offline still gets the menu in hand.
                     if let Err(e) = service.refresh().await {
                         eprintln!("bulbul-engine: menu refresh failed: {e}");
@@ -85,10 +110,11 @@ pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
                 });
             }
             Request::Install { model_id } => {
-                let (service, out) = (service.clone(), out.clone());
+                let out = out.clone();
+                let install = service.install(&model_id, progress_to(out.clone(), seq));
                 tokio::spawn(async move {
-                    let progress = progress_to(out.clone(), seq);
-                    out.finish(seq, service.install(&model_id, progress).await);
+                    let _permit = permit;
+                    out.finish(seq, install.await);
                 });
             }
             Request::Cancel { model_id } => {
@@ -113,7 +139,10 @@ pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
             Request::Unload => queue(Job::Unload),
             Request::Delete { model_id } => queue(Job::Delete(model_id)),
             Request::Transcribe { sample_rate, language } => {
-                queue(Job::Transcribe { sample_rate, language, payload })
+                match budget.clone().try_acquire_many_owned(payload.len() as u32) {
+                    Ok(_budget) => queue(Job::Transcribe { sample_rate, language, payload, _budget }),
+                    Err(_) => out.error(seq, ErrorKind::Busy, "audio queue full"),
+                }
             }
             Request::Shutdown => {
                 out.send(seq, &Response::Done);
@@ -136,7 +165,7 @@ fn send_menu(service: &Service, out: &Sender, seq: u64) {
     }
 }
 
-async fn run_jobs(service: Arc<Service>, out: Sender, mut queue: mpsc::UnboundedReceiver<(u64, Job)>) {
+async fn run_jobs(service: Arc<Service>, out: Sender, mut queue: mpsc::Receiver<(u64, Job)>) {
     // What `Transcribe` uses: the model last asked for with `Load`.
     let mut current: Option<String> = None;
     while let Some((seq, job)) = queue.recv().await {
@@ -163,7 +192,7 @@ async fn run_jobs(service: Arc<Service>, out: Sender, mut queue: mpsc::Unbounded
                 }
                 out.finish(seq, result);
             }
-            Job::Transcribe { sample_rate, language, payload } => {
+            Job::Transcribe { sample_rate, language, payload, _budget } => {
                 let result = match (&current, decode_audio(sample_rate, &payload)) {
                     (None, _) => Err(Error::NotLoaded),
                     (_, Err(e)) => Err(e),

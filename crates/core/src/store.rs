@@ -18,6 +18,11 @@ use crate::error::{Error, Result};
 /// Written into a model's folder after its files were downloaded and verified.
 const MARKER: &str = ".complete";
 
+// Record the actual file manifest, independent of menu descriptions and URLs.
+fn manifest(entry: &ModelEntry) -> Result<Vec<u8>> {
+    serde_json::to_vec(&entry.files()).map_err(|e| Error::InvalidMenu(e.to_string()))
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Status {
     NotInstalled,
@@ -60,12 +65,23 @@ impl Store {
         Ok(self.model_dir(&entry.id)?.join(rel))
     }
 
+    /// Legacy ID-only markers have no manifest. Treat them like manual
+    /// installs until the user asks for verification, preserving offline use.
+    pub fn stale_manifest(&self, entry: &ModelEntry) -> Result<bool> {
+        let path = self.model_dir(&entry.id)?.join(MARKER);
+        match fs::read(&path) {
+            Ok(bytes) => Ok(bytes != entry.id.as_bytes() && bytes != manifest(entry)?),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+            Err(e) => Err(Error::io(path, e)),
+        }
+    }
+
     pub fn status(&self, entry: &ModelEntry) -> Result<Status> {
         let dir = self.model_dir(&entry.id)?;
         if !dir.is_dir() {
             return Ok(Status::NotInstalled);
         }
-        let marker = dir.join(MARKER).is_file();
+        let marker = fs::read(dir.join(MARKER)).ok();
 
         let layout_ok = entry.layout.values().all(|rel| dir.join(rel).exists());
         // The expected size of every file is known, so a truncated file is
@@ -74,7 +90,7 @@ impl Store {
             fs::metadata(dir.join(&f.path)).map(|m| m.len() == f.size).unwrap_or(false)
         });
         if layout_ok && sizes_ok {
-            return Ok(Status::Installed { verified: marker });
+            return Ok(Status::Installed { verified: marker.as_deref() == Some(manifest(entry)?.as_slice()) });
         }
 
         let has_content = fs::read_dir(&dir)
@@ -91,7 +107,7 @@ impl Store {
             _ => return Err(Error::NotInstalled(entry.id.clone())),
         }
         let path = self.model_dir(&entry.id)?.join(MARKER);
-        fs::write(&path, entry.id.as_bytes()).map_err(|e| Error::io(path, e))
+        fs::write(&path, manifest(entry)?).map_err(|e| Error::io(path, e))
     }
 
     /// Deletes the model's folder. Fine to call when it isn't there.

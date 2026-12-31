@@ -17,7 +17,7 @@ enum Item {
 }
 
 #[derive(Clone)]
-pub struct Sender(mpsc::Sender<Item>);
+pub struct Sender(mpsc::SyncSender<Item>);
 
 pub struct Writer {
     sender: Sender,
@@ -26,7 +26,7 @@ pub struct Writer {
 
 impl Writer {
     pub fn start() -> Writer {
-        let (tx, rx) = mpsc::channel::<Item>();
+        let (tx, rx) = mpsc::sync_channel::<Item>(64);
         let thread = std::thread::spawn(move || {
             let mut out = std::io::stdout().lock();
             while let Ok(Item::Frame(bytes)) = rx.recv() {

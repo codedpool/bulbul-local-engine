@@ -112,7 +112,7 @@ impl ComponentStore {
     pub fn program(&self, c: &Component) -> Option<PathBuf> {
         let dir = self.dir(c);
         let program = dir.join(&c.program);
-        (dir.join(MARKER).is_file() && program.is_file()).then_some(program)
+        (program.is_file() && fs::read(dir.join(MARKER)).is_ok_and(|v| v == c.sha256.as_bytes())).then_some(program)
     }
 
     /// Downloads, checks and unpacks `c`. Returns the program's path.

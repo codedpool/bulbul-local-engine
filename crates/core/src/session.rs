@@ -55,8 +55,7 @@ pub struct Session {
     /// Held apart from `cfg` so a settings change applies at once.
     idle_ms: AtomicU64,
     use_gpu: AtomicBool,
-    /// Set when the GPU has crashed or hung; stays set for this run.
-    gpu_failed: AtomicBool,
+    gpu_failed: std::sync::Mutex<std::collections::HashSet<String>>,
     state: Mutex<Option<Loaded>>,
 }
 
@@ -68,7 +67,7 @@ impl Session {
             cfg,
             idle_ms,
             use_gpu: AtomicBool::new(true),
-            gpu_failed: AtomicBool::new(false),
+            gpu_failed: Default::default(),
             state: Mutex::new(None),
         })
     }
@@ -85,7 +84,7 @@ impl Session {
         let mut state = self.state.lock().await;
         match self.attempt(&mut state, model, audio, language).await {
             Err(e) if is_backend_failure(&e) => {
-                self.blame_gpu(state.as_ref().map(|l| l.hardware));
+                self.blame_gpu(&model.backend, state.as_ref().map(|l| l.hardware));
                 *state = None;
                 let retry = self.attempt(&mut state, model, audio, language).await;
                 if retry.as_ref().is_err_and(is_backend_failure) {
@@ -105,7 +104,7 @@ impl Session {
         *state = None;
         loop {
             let mut backend = self.backends.create(&model.backend)?;
-            let hardware = self.hardware(backend.as_ref());
+            let hardware = self.hardware(&model.backend, backend.as_ref());
             let loading = tokio::time::timeout(self.cfg.load_timeout, backend.load(model, hardware)).await;
             let result = loading
                 .unwrap_or_else(|_| Err(Error::Timeout(format!("loading {} took too long", model.id))));
@@ -115,7 +114,7 @@ impl Session {
                     return Ok(());
                 }
                 Err(e) if hardware == Hardware::Gpu && is_backend_failure(&e) => {
-                    self.gpu_failed.store(true, Ordering::Relaxed);
+                    self.blame_gpu(&model.backend, Some(hardware));
                 }
                 Err(e) => return Err(e),
             }
@@ -152,16 +151,16 @@ impl Session {
         Ok(Transcript { text: parts.join(" "), language: detected })
     }
 
-    fn hardware(&self, backend: &dyn Backend) -> Hardware {
+    fn hardware(&self, name: &str, backend: &dyn Backend) -> Hardware {
         let gpu = backend.uses_gpu()
             && self.use_gpu.load(Ordering::Relaxed)
-            && !self.gpu_failed.load(Ordering::Relaxed);
+            && !self.gpu_failed.lock().unwrap_or_else(|e| e.into_inner()).contains(name);
         if gpu { Hardware::Gpu } else { Hardware::Cpu }
     }
 
-    fn blame_gpu(&self, hardware: Option<Hardware>) {
+    fn blame_gpu(&self, name: &str, hardware: Option<Hardware>) {
         if hardware == Some(Hardware::Gpu) {
-            self.gpu_failed.store(true, Ordering::Relaxed);
+            self.gpu_failed.lock().unwrap_or_else(|e| e.into_inner()).insert(name.to_owned());
         }
     }
 
@@ -181,6 +180,9 @@ impl Session {
 
     pub fn set_use_gpu(&self, use_gpu: bool) {
         self.use_gpu.store(use_gpu, Ordering::Relaxed);
+        if use_gpu {
+            self.gpu_failed.lock().unwrap_or_else(|e| e.into_inner()).clear();
+        }
     }
 
     /// Background task that unloads after the idle time of quiet.

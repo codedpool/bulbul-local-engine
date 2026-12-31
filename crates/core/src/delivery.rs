@@ -59,18 +59,32 @@ fn open_signed<T: Document>(json: &[u8], signature: &str, key: &str) -> Result<T
     T::parse(text)
 }
 
-/// The cached copy if it is intact and newer than `bundled`, else `bundled`.
-pub fn newest<T: Document>(cache: &Path, bundled: T) -> T {
-    let Some(key) = PUBLIC_KEY else { return bundled };
-    let read = || -> Option<T> {
-        let json = fs::read(cache.join(T::FILE)).ok()?;
-        let signature = fs::read_to_string(cache.join(format!("{}.sig", T::FILE))).ok()?;
-        open_signed(&json, &signature, key).ok()
-    };
-    match read() {
-        Some(cached) if cached.version() > bundled.version() => cached,
-        _ => bundled,
+/// Only trust bundled data and generations whose signatures still verify.
+/// Also read the original two-file cache for existing installations.
+pub fn generations<T: Document>(cache: &Path, bundled: T) -> Vec<T> {
+    let mut docs = vec![bundled];
+    if let Some(key) = PUBLIC_KEY {
+        let mut dirs = vec![cache.to_owned()];
+        if let Ok(entries) = fs::read_dir(cache.join(T::FILE).with_extension("versions")) {
+            dirs.extend(entries.flatten().filter_map(|e| {
+                e.file_name().to_str()?.parse::<u64>().ok()?;
+                Some(e.path())
+            }));
+        }
+        for dir in dirs {
+            let Ok(json) = fs::read(dir.join(T::FILE)) else { continue };
+            let Ok(sig) = fs::read_to_string(dir.join(format!("{}.sig", T::FILE))) else { continue };
+            if let Ok(doc) = open_signed(&json, &sig, key) {
+                docs.push(doc);
+            }
+        }
     }
+    docs.sort_by_key(|d| std::cmp::Reverse(d.version()));
+    docs
+}
+
+pub fn newest<T: Document>(cache: &Path, bundled: T) -> T {
+    generations(cache, bundled).remove(0)
 }
 
 /// Fetches the published copy. `Ok(None)` when it isn't newer than `have`, or
@@ -86,10 +100,19 @@ pub async fn fetch_newer<T: Document>(installer: &Installer, cache: &Path, have:
     if doc.version() <= have {
         return Ok(None);
     }
-    fs::create_dir_all(cache).map_err(|e| Error::io(cache, e))?;
+    let versions = cache.join(T::FILE).with_extension("versions");
+    let staged = versions.join("pending");
+    let dest = versions.join(doc.version().to_string());
+    fs::create_dir_all(&staged).map_err(|e| Error::io(&staged, e))?;
     for (name, bytes) in [(T::FILE.to_string(), json.as_slice()), (format!("{}.sig", T::FILE), signature.as_bytes())] {
-        let path = cache.join(name);
+        let path = staged.join(name);
         fs::write(&path, bytes).map_err(|e| Error::io(&path, e))?;
     }
+    // A failed write never replaces the working catalog.
+    if dest.exists() {
+        // Only a rejected generation can be newer than the active version.
+        fs::remove_dir_all(&dest).map_err(|e| Error::io(&dest, e))?;
+    }
+    fs::rename(&staged, &dest).map_err(|e| Error::io(&dest, e))?;
     Ok(Some(doc))
 }

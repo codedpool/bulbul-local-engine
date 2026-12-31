@@ -64,8 +64,8 @@ jobs:
         run: |
           if [[ "${{ inputs.publish }}" == true ]]; then
             out=$(${{ matrix.run_prefix }} target/${{ matrix.target }}/release/bulbul-engine-sherpa${{ matrix.ext }} --version)
-          echo "$out"
-          echo "$out" | grep -q "^bulbul-engine-sherpa "
+            echo "$out"
+            echo "$out" | grep -q "^bulbul-engine-sherpa "
           fi
           mkdir -p staged/${{ matrix.platform }}
           cp target/${{ matrix.target }}/release/bulbul-engine-sherpa${{ matrix.ext }} staged/${{ matrix.platform }}/
@@ -135,11 +135,21 @@ jobs:
         run: |
           if [[ "${{ inputs.publish }}" == true ]]; then
             out=$(${{ matrix.run_prefix }} target/${{ matrix.target }}/release/bulbul-engine${{ matrix.ext }} --version)
-          echo "$out"
-          echo "$out" | grep -q "protocol 2"
+            echo "$out"
+            echo "$out" | grep -q "protocol 2"
           fi
           mkdir -p staged/${{ matrix.platform }}
           cp target/${{ matrix.target }}/release/bulbul-engine${{ matrix.ext }} staged/${{ matrix.platform }}/
+      - name: Include the matching worker in standalone builds
+        if: ${{ !inputs.publish }}
+        uses: actions/download-artifact@v4
+        with:
+          name: worker-${{ matrix.platform }}
+          path: staged/${{ matrix.platform }}
+      - name: Include local adapters in standalone builds
+        if: ${{ !inputs.publish }}
+        shell: bash
+        run: cp -R runner staged/${{ matrix.platform }}/runner
       - uses: actions/upload-artifact@v4
         with:
           name: engine-${{ matrix.platform }}

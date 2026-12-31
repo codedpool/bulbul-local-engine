@@ -111,6 +111,7 @@ pub enum Phase {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ErrorKind {
+    Busy,
     Cancelled,
     NoSpace,
     Network,
@@ -123,6 +124,8 @@ pub enum ErrorKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ModelStatus {
+    DependenciesMissing,
+    RepairRequired,
     NotInstalled,
     Incomplete,
     Installed,
