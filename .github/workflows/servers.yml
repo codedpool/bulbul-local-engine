@@ -1,0 +1,70 @@
+name: Native desktop servers
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  servers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, platform: macos-x86_64, arch: x86_64, variant: cpu, name: llamacpp }
+          - { os: macos-latest, platform: macos-x86_64, arch: x86_64, variant: cpu, name: whispercpp }
+          - { os: macos-latest, platform: macos-aarch64, arch: arm64, variant: metal, name: whispercpp }
+          - { os: ubuntu-26.04, platform: linux-x86_64, variant: vulkan, name: whispercpp }
+          - { os: ubuntu-26.04-arm, platform: linux-aarch64, variant: vulkan, name: whispercpp }
+          - { os: windows-2025, platform: windows-x86_64, variant: vulkan, arch: x64, name: whispercpp }
+          - { os: windows-2025, platform: windows-aarch64, variant: vulkan, arch: ARM64, name: whispercpp }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.name == 'llamacpp' && 'ggml-org/llama.cpp' || 'ggml-org/whisper.cpp' }}
+          ref: ${{ matrix.name == 'llamacpp' && '7b923e60af99239b876f33c192b736623ab573cf' || '5eaee0cc9024eb9e9a99469199920c8b7f5cb9ec' }}
+          persist-credentials: false
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libvulkan-dev glslc spirv-headers
+      # https://github.com/ggml-org/llama.cpp/blob/b13368/.github/workflows/build-vulkan.yml
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $sdk = Join-Path $env:RUNNER_TEMP "sdk.exe"
+          curl.exe -fsSL --retry 3 -o $sdk https://sdk.lunarg.com/sdk/download/1.4.357.0/windows/vulkansdk-windows-X64-1.4.357.0.exe
+          if ((Get-FileHash $sdk).Hash -ne '81f474711e9042f4cd22b31b2f7a8870db2e428b21586fb43dd80150be97310d') { throw 'Unexpected SDK digest' }
+          & $sdk --accept-licenses --default-answer --confirm-command install ${{ matrix.arch == 'ARM64' && 'com.lunarg.vulkan.arm64' || '' }}
+          Add-Content $env:GITHUB_ENV 'VULKAN_SDK=C:\VulkanSDK\1.4.357.0'
+      - shell: bash
+        run: |
+          flags=(-DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DCMAKE_BUILD_TYPE=Release)
+          case "$RUNNER_OS" in
+            macOS) flags+=(-DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }} -DGGML_METAL=${{ matrix.variant == 'metal' && 'ON' || 'OFF' }} -DGGML_METAL_EMBED_LIBRARY=ON) ;;
+            Windows) flags+=(-A ${{ matrix.arch }} -DGGML_VULKAN=ON "-DCMAKE_PREFIX_PATH=$VULKAN_SDK")
+              if [[ "${{ matrix.arch }}" == ARM64 ]]; then
+                flags+=("-DVulkan_LIBRARY=$VULKAN_SDK/Lib/ARM64/vulkan-1.lib")
+              fi ;;
+            Linux) flags+=(-DGGML_VULKAN=ON) ;;
+          esac
+          if [[ "${{ matrix.name }}" == llamacpp ]]; then
+            server=llama-server
+            flags+=(-DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF)
+          else
+            server=whisper-server
+            flags+=(-DWHISPER_BUILD_SERVER=ON -DWHISPER_CURL=OFF)
+          fi
+          cmake -S . -B build "${flags[@]}"
+          cmake --build build --target "$server" --config Release --parallel 3
+          mkdir staged
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            cp "build/bin/Release/$server.exe" staged/
+          else
+            cp "build/bin/$server" staged/
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-${{ matrix.name }}-${{ matrix.platform }}-${{ matrix.variant }}
+          path: staged/
+          if-no-files-found: error
