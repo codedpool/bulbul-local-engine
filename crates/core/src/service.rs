@@ -1,0 +1,328 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Romanch Roshan Singh
+
+//! Everything the engine can do, independent of how it is asked: the desktop
+//! program calls this from its pipe, Android links it directly.
+//!
+//! All state lives under one data directory: `models/`, `backends/` and
+//! `custom.json`.
+
+use std::collections::{BTreeMap, HashMap};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::Duration;
+
+use bulbul_engine_protocol::{Licence, MenuEntry, ModelStatus};
+
+use crate::backend::{Backend, Backends, InstalledModel};
+use crate::chunk::max_chunk_seconds;
+use crate::components::{ComponentStore, Components};
+use crate::custom_store::{CustomModel, CustomStore};
+use crate::download::{CancelToken, Installer, ProgressFn};
+use crate::engine::worker_file_name;
+use crate::error::{Error, Result};
+use crate::menu::{Menu, ModelEntry, ModelKind};
+use crate::session::{Session, SessionConfig};
+use crate::store::{Status, Store};
+use crate::transcriber::{Audio, Transcript};
+use crate::worker_backend::WorkerBackend;
+
+/// Used for a model that doesn't say how long a piece it can take.
+const DEFAULT_CHUNK_SECONDS: f32 = 30.0;
+
+/// Starts backends. A program placed beside the engine wins over a downloaded
+/// one, which is how development builds and bundled installs work.
+struct Programs {
+    components: Components,
+    store: ComponentStore,
+    beside: Option<PathBuf>,
+}
+
+impl Programs {
+    fn sherpa(&self) -> Option<PathBuf> {
+        let local = self.beside.as_ref().map(|d| d.join(worker_file_name()));
+        if let Some(p) = local.filter(|p| p.is_file()) {
+            return Some(p);
+        }
+        self.components.find("sherpa", "cpu").and_then(|c| self.store.program(c))
+    }
+}
+
+struct Registry(Arc<Programs>);
+
+impl Backends for Registry {
+    fn supports(&self, backend: &str, model_type: &str) -> bool {
+        match backend {
+            "sherpa" => ModelKind::parse(model_type).is_some(),
+            _ => false,
+        }
+    }
+
+    fn create(&self, backend: &str) -> Result<Box<dyn Backend>> {
+        match backend {
+            "sherpa" => {
+                let program = self.0.sherpa().ok_or_else(|| {
+                    Error::Unsupported("the speech backend for this model isn't installed".into())
+                })?;
+                Ok(Box::new(WorkerBackend::new(program)))
+            }
+            other => Err(Error::Unsupported(format!("this engine has no {other} backend"))),
+        }
+    }
+}
+
+pub struct Service {
+    menu: Menu,
+    installer: Installer,
+    programs: Arc<Programs>,
+    registry: Arc<Registry>,
+    session: Arc<Session>,
+    custom: Mutex<CustomStore>,
+    downloads: Mutex<HashMap<String, CancelToken>>,
+    /// CPU threads; 0 lets the backend decide.
+    threads: AtomicU32,
+}
+
+/// A lock that a panic elsewhere doesn't make unusable.
+fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+impl Service {
+    /// `beside` is the folder of the engine program, if it may hold backends.
+    /// Must be called inside a Tokio runtime.
+    pub fn open(data_dir: &Path, beside: Option<PathBuf>) -> Result<Arc<Service>> {
+        std::fs::create_dir_all(data_dir).map_err(|e| Error::io(data_dir, e))?;
+        let programs = Arc::new(Programs {
+            components: Components::bundled()?,
+            store: ComponentStore::new(data_dir.join("backends")),
+            beside,
+        });
+        let registry = Arc::new(Registry(programs.clone()));
+        let session = Session::new(registry.clone(), SessionConfig::default());
+        session.spawn_idle_reaper();
+        Ok(Arc::new(Service {
+            menu: Menu::bundled()?,
+            installer: Installer::new(Store::new(data_dir.join("models")))?,
+            programs,
+            registry,
+            session,
+            custom: Mutex::new(CustomStore::open(data_dir.join("custom.json"))?),
+            downloads: Mutex::new(HashMap::new()),
+            threads: AtomicU32::new(0),
+        }))
+    }
+
+    /// The models this engine can run here, with what's on disk for each.
+    pub fn menu(&self) -> Result<Vec<MenuEntry>> {
+        let mut out = Vec::new();
+        for m in &self.menu.models {
+            if !m.runs_on(std::env::consts::OS, env!("CARGO_PKG_VERSION"))
+                || !self.registry.supports(&m.backend, &m.model_type)
+            {
+                continue;
+            }
+            out.push(self.describe(m)?);
+        }
+        for c in lock(&self.custom).all() {
+            out.push(describe_custom(c));
+        }
+        Ok(out)
+    }
+
+    fn describe(&self, m: &ModelEntry) -> Result<MenuEntry> {
+        let store = self.installer.store();
+        let (status, verified) = match store.status(m)? {
+            Status::NotInstalled => (ModelStatus::NotInstalled, false),
+            Status::Incomplete => (ModelStatus::Incomplete, false),
+            Status::Installed { verified } => (ModelStatus::Installed, verified),
+        };
+        let partial_bytes = match status {
+            ModelStatus::Installed => 0,
+            _ => store.disk_usage(&m.id)?,
+        };
+        Ok(MenuEntry {
+            id: m.id.clone(),
+            name: m.name.clone(),
+            claims: m.claims.clone(),
+            backend: m.backend.clone(),
+            languages: m.languages.clone(),
+            multilingual: m.multilingual,
+            experimental: m.experimental,
+            licence: Some(Licence {
+                spdx: m.license.spdx.clone(),
+                author: m.license.author.clone(),
+                url: m.license.url.clone(),
+                attribution: m.license.attribution.clone(),
+                converted: m.license.converted,
+            }),
+            download_bytes: m.download_bytes,
+            disk_bytes: m.disk_bytes,
+            memory_mb: m.memory_mb,
+            status,
+            verified,
+            partial_bytes,
+            downloading: lock(&self.downloads).contains_key(&m.id),
+            custom: false,
+        })
+    }
+
+    /// Downloads the model's backend if needed, then the model.
+    pub async fn install(&self, id: &str, on_progress: ProgressFn) -> Result<()> {
+        let entry = self.menu.get(id)?;
+        if !self.registry.supports(&entry.backend, &entry.model_type) {
+            return Err(Error::Unsupported(format!("this engine can't run {}", entry.name)));
+        }
+        let cancel = CancelToken::new();
+        {
+            let mut downloads = lock(&self.downloads);
+            if downloads.contains_key(id) {
+                return Err(Error::Engine(format!("{} is already downloading", entry.name)));
+            }
+            downloads.insert(id.to_string(), cancel.clone());
+        }
+        let result = async {
+            self.ensure_backend(&entry.backend, &cancel, on_progress.clone()).await?;
+            self.installer.install(entry, &cancel, on_progress).await
+        }
+        .await;
+        lock(&self.downloads).remove(id);
+        result
+    }
+
+    async fn ensure_backend(&self, backend: &str, cancel: &CancelToken, on_progress: ProgressFn) -> Result<()> {
+        if backend == "sherpa" && self.programs.sherpa().is_some() {
+            return Ok(());
+        }
+        let component = self.programs.components.find(backend, "cpu").ok_or_else(|| {
+            Error::Unsupported(format!("there is no {backend} backend for this computer yet"))
+        })?;
+        self.programs.store.install(&self.installer, component, cancel, on_progress).await?;
+        Ok(())
+    }
+
+    /// Stops a download; what arrived is kept so it can resume.
+    pub fn cancel(&self, id: &str) {
+        if let Some(token) = lock(&self.downloads).get(id) {
+            token.cancel();
+        }
+    }
+
+    pub fn cancel_all(&self) {
+        lock(&self.downloads).values().for_each(CancelToken::cancel);
+    }
+
+    /// Removes a downloaded model, or forgets a user's own one (their folder is
+    /// left alone).
+    pub async fn delete(&self, id: &str) -> Result<()> {
+        if lock(&self.downloads).contains_key(id) {
+            return Err(Error::Engine("cancel the download before deleting the model".into()));
+        }
+        if self.session.loaded_model().await.as_deref() == Some(id) {
+            self.session.unload().await;
+        }
+        if lock(&self.custom).remove(id)? {
+            return Ok(());
+        }
+        self.installer.store().remove(id)
+    }
+
+    pub fn add_custom(&self, model: CustomModel) -> Result<()> {
+        if self.menu.get(&model.id).is_ok() {
+            return Err(Error::Engine(format!("\"{}\" is already a model on the menu", model.id)));
+        }
+        lock(&self.custom).add(model)
+    }
+
+    /// The installed model `id`, ready for a backend.
+    fn resolve(&self, id: &str) -> Result<InstalledModel> {
+        let num_threads = Some(self.threads.load(Ordering::Relaxed)).filter(|n| *n > 0);
+        if let Some(c) = lock(&self.custom).get(id) {
+            return Ok(InstalledModel {
+                id: c.id.clone(),
+                backend: c.backend.clone(),
+                model_type: c.model_type.clone(),
+                paths: c.paths()?,
+                num_threads,
+                max_chunk_seconds: ModelKind::parse(&c.model_type).map_or(DEFAULT_CHUNK_SECONDS, max_chunk_seconds),
+            });
+        }
+        let entry = self.menu.get(id)?;
+        let store = self.installer.store();
+        if !matches!(store.status(entry)?, Status::Installed { .. }) {
+            return Err(Error::NotInstalled(entry.id.clone()));
+        }
+        let mut paths = BTreeMap::new();
+        for role in entry.layout.keys() {
+            paths.insert(role.clone(), store.path_for(entry, role)?);
+        }
+        let max_chunk_seconds = entry
+            .max_chunk_seconds
+            .or_else(|| ModelKind::parse(&entry.model_type).map(max_chunk_seconds))
+            .unwrap_or(DEFAULT_CHUNK_SECONDS);
+        Ok(InstalledModel {
+            id: entry.id.clone(),
+            backend: entry.backend.clone(),
+            model_type: entry.model_type.clone(),
+            paths,
+            num_threads,
+            max_chunk_seconds,
+        })
+    }
+
+    pub async fn load(&self, id: &str) -> Result<()> {
+        let model = self.resolve(id)?;
+        self.session.load(&model).await
+    }
+
+    pub async fn transcribe(&self, id: &str, audio: &Audio, language: Option<&str>) -> Result<Transcript> {
+        let model = self.resolve(id)?;
+        self.session.transcribe(&model, audio, language).await
+    }
+
+    pub async fn unload(&self) {
+        self.session.unload().await;
+    }
+
+    /// The user's preferences; `None` leaves a setting as it is.
+    pub fn settings(&self, idle_unload_seconds: Option<u64>, num_threads: Option<u32>, use_gpu: Option<bool>) {
+        if let Some(s) = idle_unload_seconds {
+            self.session.set_idle_unload(Duration::from_secs(s));
+        }
+        if let Some(n) = num_threads {
+            self.threads.store(n, Ordering::Relaxed);
+        }
+        if let Some(g) = use_gpu {
+            self.session.set_use_gpu(g);
+        }
+    }
+}
+
+fn describe_custom(c: &CustomModel) -> MenuEntry {
+    let found = c.paths();
+    let disk_bytes = found
+        .as_ref()
+        .map(|paths| paths.values().filter_map(|p| std::fs::metadata(p).ok()).filter(|m| m.is_file()).map(|m| m.len()).sum())
+        .unwrap_or(0);
+    MenuEntry {
+        id: c.id.clone(),
+        name: c.name.clone(),
+        claims: "Your own model.".into(),
+        backend: c.backend.clone(),
+        languages: Vec::new(),
+        multilingual: true,
+        experimental: false,
+        licence: None,
+        download_bytes: 0,
+        disk_bytes,
+        memory_mb: None,
+        // A moved or emptied folder reads as not installed, so the app says so
+        // instead of failing at dictation time.
+        status: if found.is_ok() { ModelStatus::Installed } else { ModelStatus::NotInstalled },
+        verified: false,
+        partial_bytes: 0,
+        downloading: false,
+        custom: true,
+    }
+}

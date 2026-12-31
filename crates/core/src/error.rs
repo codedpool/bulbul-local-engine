@@ -53,6 +53,8 @@ pub enum Error {
     #[error("the audio can't be used: {0}")]
     BadAudio(String),
 
+    #[error("{0}")]
+    Unsupported(String),
     #[error("the speech engine failed: {0}")]
     Engine(String),
 }

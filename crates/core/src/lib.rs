@@ -14,6 +14,7 @@ pub mod client;
 #[cfg(feature = "download")]
 pub mod components;
 pub mod custom;
+pub mod custom_store;
 #[cfg(feature = "download")]
 pub mod download;
 #[cfg(feature = "download")]
@@ -22,6 +23,8 @@ pub mod error;
 pub mod menu;
 #[cfg(feature = "client")]
 pub mod process;
+#[cfg(all(feature = "client", feature = "download"))]
+pub mod service;
 #[cfg(feature = "client")]
 pub mod session;
 pub mod store;
