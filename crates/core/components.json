@@ -1,5 +1,105 @@
 {
   "schema": 1,
-  "version": 1,
-  "components": []
+  "version": 2,
+  "components": [
+    {
+      "name": "llamacpp",
+      "version": "b13368",
+      "platform": "windows-x86_64",
+      "variant": "cpu",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-cpu-x64.zip",
+      "size": 27446602,
+      "sha256": "6ddc1b22f4d41c191097cb1474e6ccc64d76f006c2b178cb04c61e64cddc103f",
+      "format": "zip",
+      "program": "llama-server.exe"
+    },
+    {
+      "name": "llamacpp",
+      "version": "b13368",
+      "platform": "windows-x86_64",
+      "variant": "vulkan",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-vulkan-x64.zip",
+      "size": 30696248,
+      "sha256": "77549767d85ad0fa04d8c5823394baad7b24ee032e2f444b065c65d51e125a07",
+      "format": "zip",
+      "program": "llama-server.exe"
+    },
+    {
+      "name": "llamacpp",
+      "version": "b13368",
+      "platform": "windows-aarch64",
+      "variant": "cpu",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-cpu-arm64.zip",
+      "size": 15285060,
+      "sha256": "657c75770f99e64ad1be8714244af0889e68fa77cb12fc080867e497286c7598",
+      "format": "zip",
+      "program": "llama-server.exe"
+    },
+    {
+      "name": "llamacpp",
+      "version": "b13368",
+      "platform": "windows-aarch64",
+      "variant": "vulkan",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-vulkan-arm64.zip",
+      "size": 18888251,
+      "sha256": "2ec662c8493b390b331fd7ac5162a7841f8c41555422f30767326817c0947400",
+      "format": "zip",
+      "program": "llama-server.exe"
+    },
+    {
+      "name": "llamacpp",
+      "version": "b13368",
+      "platform": "macos-aarch64",
+      "variant": "metal",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-macos-arm64.tar.gz",
+      "size": 17629551,
+      "sha256": "615d610946ca893197d29d6fe4fced29db4a65aafc06c6883617902cdf8b066c",
+      "format": "tar_gz",
+      "program": "llama-b13368/llama-server"
+    },
+    {
+      "name": "llamacpp",
+      "version": "b13368",
+      "platform": "linux-x86_64",
+      "variant": "cpu",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-ubuntu-x64.tar.gz",
+      "size": 24501903,
+      "sha256": "20bc773e5520fd593df1cd7f51d9845f4b7e565296fbda940db739727358ba83",
+      "format": "tar_gz",
+      "program": "llama-b13368/llama-server"
+    },
+    {
+      "name": "llamacpp",
+      "version": "b13368",
+      "platform": "linux-x86_64",
+      "variant": "vulkan",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-ubuntu-vulkan-x64.tar.gz",
+      "size": 29003767,
+      "sha256": "cf3808175fe69d93f2b5283a9585638603cb61a7b4e6bb7e03fc2f8994ebddd5",
+      "format": "tar_gz",
+      "program": "llama-b13368/llama-server"
+    },
+    {
+      "name": "llamacpp",
+      "version": "b13368",
+      "platform": "linux-aarch64",
+      "variant": "cpu",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-ubuntu-arm64.tar.gz",
+      "size": 19904357,
+      "sha256": "d8d87879ea308f4f3e6bfcd2ed2b913e39da20d1da890958607be6aa51494580",
+      "format": "tar_gz",
+      "program": "llama-b13368/llama-server"
+    },
+    {
+      "name": "llamacpp",
+      "version": "b13368",
+      "platform": "linux-aarch64",
+      "variant": "vulkan",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-ubuntu-vulkan-arm64.tar.gz",
+      "size": 24392530,
+      "sha256": "fc115b1915440b027e787cbeb323afca71c79f461ac3e264f0df744b0c4f31be",
+      "format": "tar_gz",
+      "program": "llama-b13368/llama-server"
+    }
+  ]
 }
