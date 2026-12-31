@@ -23,6 +23,7 @@ Standard library only. Set GITHUB_TOKEN if you hit GitHub's anonymous rate limit
 """
 import argparse
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -77,20 +78,25 @@ def download(url, dest):
     os.replace(part, dest)
 
 
-def github_digest(repo, tag, name):
-    """The sha256 GitHub publishes for a release asset; None for older ones."""
+@functools.lru_cache(maxsize=None)
+def release_assets(repo, tag):
+    """A release's assets by name, listed once a run: GitHub limits requests."""
     release = http_json(f"https://api.github.com/repos/{repo}/releases/tags/{tag}")
-    page = 1
+    out, page = {}, 1
     while True:
         batch = http_json(f"https://api.github.com/repos/{repo}/releases/{release['id']}"
                           f"/assets?per_page=100&page={page}")
         if not batch:
-            sys.exit(f"{repo} {tag}: no asset called {name}")
-        for asset in batch:
-            if asset["name"] == name:
-                digest = asset.get("digest")
-                return digest.split(":", 1)[-1] if digest else None
+            return out
+        out.update({a["name"]: a for a in batch})
         page += 1
+
+
+def github_digest(repo, tag, name):
+    """The sha256 GitHub publishes for a release asset; None for older ones."""
+    asset = release_assets(repo, tag).get(name) or sys.exit(f"{repo} {tag}: no asset called {name}")
+    digest = asset.get("digest")
+    return digest.split(":", 1)[-1] if digest else None
 
 
 def from_archive(spec, cache, inspect):

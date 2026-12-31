@@ -19,24 +19,12 @@ import tarfile
 import tempfile
 import zipfile
 
-from build_menu import download, http_json, sha256_file
+from build_menu import download, release_assets, sha256_file
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPECS = os.path.join(HERE, "components.json")
 OUT = os.path.join(HERE, "..", "crates", "core", "components.json")
 FORMATS = {".zip": "zip", ".tar.gz": "tar_gz", ".tar.bz2": "tar_bz2"}
-
-
-def assets_of(repo, tag):
-    release = http_json(f"https://api.github.com/repos/{repo}/releases/tags/{tag}")
-    out, page = {}, 1
-    while True:
-        batch = http_json(f"https://api.github.com/repos/{repo}/releases/{release['id']}"
-                          f"/assets?per_page=100&page={page}")
-        if not batch:
-            return out
-        out.update({a["name"]: a for a in batch})
-        page += 1
 
 
 def find_program(path, fmt, program, platform):
@@ -60,7 +48,7 @@ def main():
         specs = json.load(f)["components"]
     built = []
     for spec in specs:
-        assets = assets_of(spec["github"], spec["tag"])
+        assets = release_assets(spec["github"], spec["tag"])
         for b in spec["builds"]:
             asset = assets.get(b["file"]) or sys.exit(f"{spec['tag']}: no asset {b['file']}")
             digest = asset.get("digest") or sys.exit(f"{b['file']}: GitHub publishes no digest")
