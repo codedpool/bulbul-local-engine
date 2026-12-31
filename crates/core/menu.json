@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 3,
+  "version": 4,
   "generated": "2026-12-31",
   "models": [
     {
@@ -788,6 +788,158 @@
       },
       "download_bytes": 1081140203,
       "disk_bytes": 1081140203
+    },
+    {
+      "id": "hindi2hinglish-swift",
+      "name": "Whisper Hindi to Hinglish (Swift)",
+      "claims": "Writes spoken Hindi as Hinglish in Latin letters, built for noisy everyday Indian speech.",
+      "backend": "runner",
+      "type": "transformers",
+      "languages": [
+        "hi",
+        "en"
+      ],
+      "multilingual": true,
+      "experimental": true,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Oriserve",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": false
+      },
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Swift/resolve/cd0d4d013062d542569135460a79025337df1982",
+        "files": [
+          {
+            "path": "added_tokens.json",
+            "size": 34628,
+            "sha256": "51134c76dfe241e8b91f3121e544e09ecafc90e7bbfe2acc26755d625d555b7d"
+          },
+          {
+            "path": "config.json",
+            "size": 1193,
+            "sha256": "b1cd6668658e95e2c035f6880ead5143feb17d68d25361bee5b0a647e35ebad8"
+          },
+          {
+            "path": "convert_hf2openai.json",
+            "size": 2361,
+            "sha256": "8805651c06d8fe9f54a66e31338eb4a155f6631e33b188b19b3775ada0b9fecb"
+          },
+          {
+            "path": "generation_config.json",
+            "size": 3562,
+            "sha256": "353dd45c70612377bce3517e10616a35d72739fc6bae3a5f4acb2cd78d5a9433"
+          },
+          {
+            "path": "merges.txt",
+            "size": 493869,
+            "sha256": "2df2990a395e35e8dfbc7511e08c12d56018d8d04691e0133e5d63b21e154dc6"
+          },
+          {
+            "path": "model.safetensors",
+            "size": 290403936,
+            "sha256": "235b2a5dfee28f64da3659954f8f644decc82dada8a07971b9a2246ded9594cb"
+          },
+          {
+            "path": "preprocessor_config.json",
+            "size": 339,
+            "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d"
+          },
+          {
+            "path": "special_tokens_map.json",
+            "size": 2025,
+            "sha256": "4aa86de4dc6aa63d220010ac9f517856a35352dc0d34cff15b88a9f9db6c9a23"
+          },
+          {
+            "path": "tokenizer.json",
+            "size": 3930462,
+            "sha256": "7e146198186d5e3b9ce7d9d7f131b69b44569eaed9ad64a5516629a6c6a865c4"
+          },
+          {
+            "path": "tokenizer_config.json",
+            "size": 282615,
+            "sha256": "ff3f8f39ef66d6cae0f6f0ad8904acd3e9186bce72ae73155d60c6f4cc2e51f9"
+          },
+          {
+            "path": "vocab.json",
+            "size": 1036558,
+            "sha256": "e2aa043ef015641d363d8288e7c241c85e36a5c761fb303598e0710233344387"
+          }
+        ]
+      },
+      "layout": {
+        "config": "config.json"
+      },
+      "download_bytes": 296191548,
+      "disk_bytes": 296191548
+    },
+    {
+      "id": "kyutai-stt-1b-en-fr",
+      "name": "Kyutai STT 1B (English, French)",
+      "claims": "A streaming speech-to-text model for English and French.",
+      "backend": "runner",
+      "type": "transformers",
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "multilingual": true,
+      "experimental": true,
+      "license": {
+        "spdx": "CC-BY-4.0",
+        "author": "Kyutai",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "(c) Kyutai, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).",
+        "converted": false
+      },
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/kyutai/stt-1b-en_fr-trfs/resolve/98aadd47649e7ccb89d1e73a6b62bcb31d38170f",
+        "files": [
+          {
+            "path": "config.json",
+            "size": 1956,
+            "sha256": "57c99d8fc2d566cffe6573123b1d0692964f6ff32754da1cd7de1c72c569eb8b"
+          },
+          {
+            "path": "generation_config.json",
+            "size": 237,
+            "sha256": "9b9225836a0e56538acc9e780e9a47ac3262208f6914ba55723fb49761538b4b"
+          },
+          {
+            "path": "model.safetensors",
+            "size": 2697201444,
+            "sha256": "59a6da960020ea4e1436118c63d7cd73f013e0c62466de12d7ad4b64454fd035"
+          },
+          {
+            "path": "preprocessor_config.json",
+            "size": 366,
+            "sha256": "995081f5aaeae178ad82a8924f3519879cfd44a44a286c067f94ccf466d043f8"
+          },
+          {
+            "path": "special_tokens_map.json",
+            "size": 27,
+            "sha256": "c982c025453afc73c93ec1fab4598763bef21cfbf22cd6008d03711d4e6210e1"
+          },
+          {
+            "path": "tokenizer.json",
+            "size": 496919,
+            "sha256": "651954f97192a44bd664d5bc8942262d49a7eb59c066fd8d04eb43e0179bb2d3"
+          },
+          {
+            "path": "tokenizer_config.json",
+            "size": 1115,
+            "sha256": "f344e82089600538e675015f5060223e9ed1242a3f66d109cc8a103d34c3e729"
+          }
+        ]
+      },
+      "layout": {
+        "config": "config.json"
+      },
+      "download_bytes": 2697702064,
+      "disk_bytes": 2697702064
     }
   ]
 }

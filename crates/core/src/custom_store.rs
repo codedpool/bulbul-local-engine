@@ -36,6 +36,10 @@ fn detect(backend: &str, model_type: &str, folder: &Path) -> Result<std::collect
         ("sherpa", Some(kind)) => detect_layout(kind, folder),
         ("llamacpp", _) => detect_gguf(folder),
         ("whispercpp", _) => detect_ggml(folder),
+        // A transformers-style model folder; the adapter reads the rest.
+        ("runner", _) if folder.join("config.json").is_file() => {
+            Ok([("config".to_string(), folder.join("config.json"))].into())
+        }
         _ => Err(Error::Unsupported(format!("your own {model_type} models aren't supported yet"))),
     }
 }

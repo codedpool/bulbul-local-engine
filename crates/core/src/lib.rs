@@ -25,7 +25,9 @@ pub mod error;
 pub mod menu;
 #[cfg(feature = "client")]
 pub mod process;
-#[cfg(feature = "client")]
+#[cfg(all(feature = "client", feature = "download"))]
+pub mod python_env;
+#[cfg(all(feature = "client", feature = "download"))]
 pub mod server_backend;
 #[cfg(all(feature = "client", feature = "download"))]
 pub mod service;

@@ -524,6 +524,80 @@
       "layout": {
         "model": "ggml-large-v3-q5_0.bin"
       }
+    },
+    {
+      "id": "hindi2hinglish-swift",
+      "name": "Whisper Hindi to Hinglish (Swift)",
+      "claims": "Writes spoken Hindi as Hinglish in Latin letters, built for noisy everyday Indian speech.",
+      "backend": "runner",
+      "type": "transformers",
+      "languages": [
+        "hi",
+        "en"
+      ],
+      "multilingual": true,
+      "experimental": true,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Oriserve",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": false
+      },
+      "huggingface": {
+        "repo": "Oriserve/Whisper-Hindi2Hinglish-Swift",
+        "files": [
+          "added_tokens.json",
+          "config.json",
+          "convert_hf2openai.json",
+          "generation_config.json",
+          "merges.txt",
+          "model.safetensors",
+          "preprocessor_config.json",
+          "special_tokens_map.json",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "vocab.json"
+        ]
+      },
+      "layout": {
+        "config": "config.json"
+      }
+    },
+    {
+      "id": "kyutai-stt-1b-en-fr",
+      "name": "Kyutai STT 1B (English, French)",
+      "claims": "A streaming speech-to-text model for English and French.",
+      "backend": "runner",
+      "type": "transformers",
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "multilingual": true,
+      "experimental": true,
+      "license": {
+        "spdx": "CC-BY-4.0",
+        "author": "Kyutai",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "(c) Kyutai, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).",
+        "converted": false
+      },
+      "huggingface": {
+        "repo": "kyutai/stt-1b-en_fr-trfs",
+        "files": [
+          "config.json",
+          "generation_config.json",
+          "model.safetensors",
+          "preprocessor_config.json",
+          "special_tokens_map.json",
+          "tokenizer.json",
+          "tokenizer_config.json"
+        ]
+      },
+      "layout": {
+        "config": "config.json"
+      }
     }
   ]
 }

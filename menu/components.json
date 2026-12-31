@@ -80,6 +80,44 @@
           "file": "whisper-bin-ubuntu-arm64.tar.gz"
         }
       ]
+    },
+    {
+      "name": "uv",
+      "github": "astral-sh/uv",
+      "tag": "0.14.0",
+      "program": "uv",
+      "builds": [
+        {
+          "platform": "windows-x86_64",
+          "variant": "cpu",
+          "file": "uv-x86_64-pc-windows-msvc.zip"
+        },
+        {
+          "platform": "windows-aarch64",
+          "variant": "cpu",
+          "file": "uv-aarch64-pc-windows-msvc.zip"
+        },
+        {
+          "platform": "macos-aarch64",
+          "variant": "cpu",
+          "file": "uv-aarch64-apple-darwin.tar.gz"
+        },
+        {
+          "platform": "macos-x86_64",
+          "variant": "cpu",
+          "file": "uv-x86_64-apple-darwin.tar.gz"
+        },
+        {
+          "platform": "linux-x86_64",
+          "variant": "cpu",
+          "file": "uv-x86_64-unknown-linux-gnu.tar.gz"
+        },
+        {
+          "platform": "linux-aarch64",
+          "variant": "cpu",
+          "file": "uv-aarch64-unknown-linux-gnu.tar.gz"
+        }
+      ]
     }
   ]
 }

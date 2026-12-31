@@ -23,7 +23,8 @@ use crate::delivery::{fetch_newer, newest};
 use crate::download::{CancelToken, Installer, ProgressFn};
 use crate::engine::worker_file_name;
 use crate::error::{Error, Result};
-use crate::menu::{Menu, ModelEntry, ModelKind};
+use crate::menu::{is_safe_id, Menu, ModelEntry, ModelKind};
+use crate::python_env;
 use crate::server_backend::{Server, ServerBackend, ServerPrograms};
 use crate::session::{Session, SessionConfig};
 use crate::store::{Status, Store};
@@ -37,11 +38,14 @@ const DEFAULT_CHUNK_SECONDS: f32 = 30.0;
 /// one, which is how development builds and bundled installs work.
 const LLAMA: &str = "llamacpp";
 const WHISPER: &str = "whispercpp";
+const RUNNER: &str = "runner";
 /// Which builds use the graphics card.
 const GPU_VARIANTS: [&str; 2] = ["vulkan", "metal"];
 
 struct Programs {
     cache: PathBuf,
+    /// The runner's Python, packages and environments.
+    runner_data: PathBuf,
     components: RwLock<Arc<Components>>,
     store: ComponentStore,
     beside: Option<PathBuf>,
@@ -72,6 +76,28 @@ impl Programs {
             cpu: self.installed(name, "cpu"),
             gpu: GPU_VARIANTS.iter().find_map(|v| self.installed(name, v)),
             cache: self.cache.join(name),
+            runner: None,
+        }
+    }
+
+    /// The runner's own files: beside the engine, else downloaded.
+    fn runner_root(&self) -> Option<PathBuf> {
+        let local = self.beside.as_ref().map(|d| d.join(RUNNER)).filter(|d| d.join("server.py").is_file());
+        local.or_else(|| self.installed(RUNNER, "cpu").and_then(|p| p.parent().map(Path::to_path_buf)))
+    }
+
+    fn runner(&self) -> ServerPrograms {
+        ServerPrograms { cpu: None, gpu: None, cache: self.runner_data.clone(), runner: self.runner_root() }
+    }
+
+    /// Whether an adapter could be run here, installed or not.
+    fn has_adapter(&self, adapter: &str) -> bool {
+        if !is_safe_id(adapter) || self.components().find("uv", "cpu").is_none() {
+            return false;
+        }
+        match self.runner_root() {
+            Some(root) => root.join("adapters").join(adapter).join("adapter.py").is_file(),
+            None => self.components().find(RUNNER, "cpu").is_some(),
         }
     }
 
@@ -88,6 +114,7 @@ impl Backends for Registry {
             "sherpa" => ModelKind::parse(model_type).is_some(),
             // The servers read the model type from the file itself.
             LLAMA | WHISPER => !self.0.variants(backend).is_empty(),
+            RUNNER => self.0.has_adapter(model_type),
             _ => false,
         }
     }
@@ -102,6 +129,7 @@ impl Backends for Registry {
             }
             LLAMA => Ok(Box::new(ServerBackend::new(Server::Llama, self.0.server(LLAMA))?)),
             WHISPER => Ok(Box::new(ServerBackend::new(Server::Whisper, self.0.server(WHISPER))?)),
+            RUNNER => Ok(Box::new(ServerBackend::new(Server::Runner, self.0.runner())?)),
             other => Err(Error::Unsupported(format!("this engine has no {other} backend"))),
         }
     }
@@ -133,6 +161,7 @@ impl Service {
         let cache = data_dir.join("cache");
         let programs = Arc::new(Programs {
             cache: cache.clone(),
+            runner_data: data_dir.join(RUNNER),
             components: RwLock::new(Arc::new(newest(&cache, Components::bundled()?))),
             store: ComponentStore::new(data_dir.join("backends")),
             beside,
@@ -240,7 +269,7 @@ impl Service {
             downloads.insert(id.to_string(), cancel.clone());
         }
         let result = async {
-            self.ensure_backend(&entry.backend, &cancel, on_progress.clone()).await?;
+            self.ensure_backend(&entry.backend, &entry.model_type, &cancel, on_progress.clone()).await?;
             self.installer.install(entry, &cancel, on_progress).await
         }
         .await;
@@ -248,7 +277,16 @@ impl Service {
         result
     }
 
-    async fn ensure_backend(&self, backend: &str, cancel: &CancelToken, on_progress: ProgressFn) -> Result<()> {
+    async fn ensure_backend(
+        &self,
+        backend: &str,
+        model_type: &str,
+        cancel: &CancelToken,
+        on_progress: ProgressFn,
+    ) -> Result<()> {
+        if backend == RUNNER {
+            return self.ensure_runner(model_type, cancel, on_progress).await;
+        }
         if backend == "sherpa" && self.programs.sherpa().is_some() {
             return Ok(());
         }
@@ -265,6 +303,21 @@ impl Service {
             self.programs.store.install(&self.installer, component, cancel, on_progress.clone()).await?;
         }
         Ok(())
+    }
+
+    /// uv, the runner's files and the adapter's Python environment.
+    async fn ensure_runner(&self, adapter: &str, cancel: &CancelToken, on_progress: ProgressFn) -> Result<()> {
+        let missing = || Error::Unsupported("the Python runner isn't available for this computer yet".into());
+        let components = self.programs.components();
+        let uv = components.find("uv", "cpu").ok_or_else(missing)?;
+        let uv = self.programs.store.install(&self.installer, uv, cancel, on_progress.clone()).await?;
+        if self.programs.runner_root().is_none() {
+            let runner = components.find(RUNNER, "cpu").ok_or_else(missing)?;
+            self.programs.store.install(&self.installer, runner, cancel, on_progress.clone()).await?;
+        }
+        let root = self.programs.runner_root().ok_or_else(missing)?;
+        let adapter = root.join("adapters").join(adapter);
+        python_env::build(&uv, &self.programs.runner_data, &adapter, cancel, on_progress).await
     }
 
     /// Stops a download; what arrived is kept so it can resume.

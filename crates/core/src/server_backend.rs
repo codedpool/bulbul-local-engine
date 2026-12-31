@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (c) 2026 Romanch Roshan Singh
 
-//! Backends that are local HTTP servers: llama.cpp's `llama-server` and
-//! whisper.cpp's `whisper-server`.
+//! Backends that are local HTTP servers: llama.cpp's `llama-server`,
+//! whisper.cpp's `whisper-server` and our Python runner (`runner/server.py`).
 //!
 //! A server listens on 127.0.0.1 only, on a free port, behind a random secret
 //! made for that one run: an API key for llama.cpp; for whisper.cpp, which has
@@ -22,6 +22,8 @@ use tokio::process::Child;
 
 use crate::backend::{Backend, BoxFuture, Hardware, InstalledModel};
 use crate::error::{Error, Result};
+use crate::menu::is_safe_id;
+use crate::python_env::installed_python;
 use crate::process::{self, Tail};
 use crate::transcriber::{Audio, Transcript};
 
@@ -34,6 +36,7 @@ const CONTEXT_TOKENS: &str = "8192";
 pub enum Server {
     Llama,
     Whisper,
+    Runner,
 }
 
 impl Server {
@@ -41,6 +44,7 @@ impl Server {
         match self {
             Server::Llama => "llama.cpp",
             Server::Whisper => "whisper.cpp",
+            Server::Runner => "the Python runner",
         }
     }
 }
@@ -53,6 +57,9 @@ pub struct ServerPrograms {
     pub gpu: Option<PathBuf>,
     /// Where the server may keep files of its own.
     pub cache: PathBuf,
+    /// The runner's folder (`server.py` and `adapters/`), when it is the runner.
+    /// Its program is each adapter's own interpreter, not `cpu` or `gpu`.
+    pub runner: Option<PathBuf>,
 }
 
 struct Running {
@@ -89,6 +96,9 @@ impl ServerBackend {
         port: u16,
         key: &str,
     ) -> Result<(PathBuf, Vec<OsString>)> {
+        if self.server == Server::Runner {
+            return self.runner_command(model, hw, port);
+        }
         let chosen = match hw {
             Hardware::Gpu => self.programs.gpu.as_ref(),
             Hardware::Cpu => self.programs.cpu.as_ref().or(self.programs.gpu.as_ref()),
@@ -107,6 +117,7 @@ impl ServerBackend {
             push("-t", n.to_string().into());
         }
         match self.server {
+            Server::Runner => {}
             Server::Llama => {
                 push("--mmproj", model.path("mmproj")?.into());
                 push("-c", CONTEXT_TOKENS.into());
@@ -129,6 +140,32 @@ impl ServerBackend {
         Ok((program, args))
     }
 
+    /// `cache` is the runner's data folder, holding the environments.
+    fn runner_command(&self, model: &InstalledModel, hw: Hardware, port: u16) -> Result<(PathBuf, Vec<OsString>)> {
+        let missing = || Error::Unsupported("the Python runner isn't installed".into());
+        let root = self.programs.runner.as_ref().ok_or_else(missing)?;
+        if !is_safe_id(&model.model_type) {
+            return Err(Error::Unsupported(format!("\"{}\" isn't an adapter", model.model_type)));
+        }
+        let adapter = root.join("adapters").join(&model.model_type);
+        let python = installed_python(&self.programs.cache, &adapter).ok_or_else(missing)?;
+        let folder = model.path("config")?.parent().ok_or_else(missing)?;
+        // -I keeps the current directory and the user's packages out of reach.
+        let args = vec![
+            "-I".into(),
+            root.join("server.py").into(),
+            "--adapter".into(),
+            adapter.into(),
+            "--model".into(),
+            folder.into(),
+            "--device".into(),
+            if hw == Hardware::Gpu { "mps" } else { "cpu" }.into(),
+            "--port".into(),
+            port.to_string().into(),
+        ];
+        Ok((python, args))
+    }
+
     async fn start(&self, model: &InstalledModel, hw: Hardware) -> Result<Running> {
         let port = free_port()?;
         let key = random_key()?;
@@ -143,6 +180,14 @@ impl ServerBackend {
         if cfg!(unix) {
             if let Some(dir) = program.parent() {
                 cmd.env("LD_LIBRARY_PATH", dir);
+            }
+        }
+        if self.server == Server::Runner {
+            // Everything comes from the model folder; nothing is fetched.
+            cmd.env("BULBUL_RUNNER_KEY", &key).env("HF_HUB_OFFLINE", "1").env("TRANSFORMERS_OFFLINE", "1");
+            cmd.env("HF_HOME", &self.programs.cache);
+            if let Some(n) = model.num_threads {
+                cmd.env("OMP_NUM_THREADS", n.to_string());
             }
         }
         let (child, tail) = process::spawn(cmd, &program)?;
@@ -177,7 +222,7 @@ impl ServerBackend {
             .map_err(|e| Error::Engine(e.to_string()))?;
         let mut form = reqwest::multipart::Form::new().part("file", file).text("temperature", "0");
         let endpoint = match self.server {
-            Server::Llama => {
+            Server::Llama | Server::Runner => {
                 if let Some(l) = language {
                     form = form.text("language", l.to_string());
                 }
@@ -234,6 +279,10 @@ impl Backend for ServerBackend {
     }
 
     fn uses_gpu(&self) -> bool {
+        if self.server == Server::Runner {
+            // Apple's graphics is the only one the CPU build of torch can use.
+            return cfg!(all(target_os = "macos", target_arch = "aarch64"));
+        }
         self.programs.gpu.is_some()
     }
 }
