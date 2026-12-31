@@ -66,6 +66,11 @@ dependencies = [
 [[package]]
 name = "bulbul-engine"
 version = "0.1.0"
+dependencies = [
+ "bulbul-engine-core",
+ "bulbul-engine-protocol",
+ "tokio",
+]
 
 [[package]]
 name = "bulbul-engine-backend-llamacpp"

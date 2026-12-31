@@ -1,0 +1,192 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Romanch Roshan Singh
+
+//! Reads requests and answers them. Downloads run beside everything else, so
+//! the menu and cancel stay responsive; model work (load, transcribe, unload,
+//! delete) runs one at a time in the order it arrived.
+
+use std::path::Path;
+use std::sync::Arc;
+use std::time::Duration;
+
+use bulbul_engine_core::custom_store::CustomModel;
+use bulbul_engine_core::service::Service;
+use bulbul_engine_core::{Audio, Error, Phase, Progress, ProgressFn};
+use bulbul_engine_protocol::{decode_request, frame, ErrorKind, Request, Response, PROTOCOL_VERSION};
+use tokio::sync::mpsc;
+
+use crate::output::{Sender, Writer};
+
+/// Work that touches the loaded model.
+enum Job {
+    Load(String),
+    Unload,
+    Delete(String),
+    Transcribe { sample_rate: u32, language: Option<String>, payload: Vec<u8> },
+}
+
+/// Serves until the app closes the pipe or asks to shut down. Returns the
+/// writer so the last replies can be flushed.
+pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
+    let beside = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf));
+    let service = Service::open(data_dir, beside)?;
+    let writer = Writer::start();
+    let out = writer.sender();
+
+    let (frames_tx, mut frames) = mpsc::unbounded_channel::<(Vec<u8>, Vec<u8>)>();
+    // A plain thread: a blocked read must not hold up shutting down.
+    std::thread::spawn(move || {
+        let mut input = std::io::stdin().lock();
+        loop {
+            match frame::read(&mut input) {
+                Ok(Some(f)) => {
+                    if frames_tx.send(f).is_err() {
+                        return;
+                    }
+                }
+                Ok(None) => return,
+                Err(e) => {
+                    eprintln!("bulbul-engine: bad input: {e}");
+                    return;
+                }
+            }
+        }
+    });
+
+    let (jobs, job_queue) = mpsc::unbounded_channel::<(u64, Job)>();
+    tokio::spawn(run_jobs(service.clone(), out.clone(), job_queue));
+
+    while let Some((json, payload)) = frames.recv().await {
+        let (seq, request) = match decode_request(&json) {
+            Ok(r) => r,
+            Err(e) => {
+                out.error(0, ErrorKind::Other, format!("unreadable request: {e}"));
+                continue;
+            }
+        };
+        let queue = |job| {
+            // Only fails once the job task is gone, at shutdown.
+            let _ = jobs.send((seq, job));
+        };
+        match request {
+            Request::Hello { .. } => out.send(
+                seq,
+                &Response::Ready { protocol: PROTOCOL_VERSION, engine_version: env!("CARGO_PKG_VERSION").into() },
+            ),
+            Request::Menu { refresh: _ } => match service.menu() {
+                Ok(entries) => out.send(seq, &Response::Menu { entries }),
+                Err(e) => out.failed(seq, &e),
+            },
+            Request::Install { model_id } => {
+                let (service, out) = (service.clone(), out.clone());
+                tokio::spawn(async move {
+                    let progress = progress_to(out.clone(), seq);
+                    out.finish(seq, service.install(&model_id, progress).await);
+                });
+            }
+            Request::Cancel { model_id } => {
+                service.cancel(&model_id);
+                out.send(seq, &Response::Done);
+            }
+            Request::AddCustom { id, name, path, backend, model_type } => {
+                let model = CustomModel {
+                    id: id.unwrap_or_else(new_custom_id),
+                    name,
+                    backend,
+                    model_type,
+                    folder: path.into(),
+                };
+                out.finish(seq, service.add_custom(model));
+            }
+            Request::Settings { idle_unload_seconds, num_threads, use_gpu } => {
+                service.settings(idle_unload_seconds, num_threads, use_gpu);
+                out.send(seq, &Response::Done);
+            }
+            Request::Load { model_id } => queue(Job::Load(model_id)),
+            Request::Unload => queue(Job::Unload),
+            Request::Delete { model_id } => queue(Job::Delete(model_id)),
+            Request::Transcribe { sample_rate, language } => {
+                queue(Job::Transcribe { sample_rate, language, payload })
+            }
+            Request::Shutdown => {
+                out.send(seq, &Response::Done);
+                break;
+            }
+            Request::Unknown => out.error(seq, ErrorKind::Unsupported, "this engine doesn't know that request"),
+        }
+    }
+
+    service.cancel_all();
+    // Don't wait out a transcription nobody will read.
+    let _ = tokio::time::timeout(Duration::from_secs(1), service.unload()).await;
+    Ok(writer)
+}
+
+async fn run_jobs(service: Arc<Service>, out: Sender, mut queue: mpsc::UnboundedReceiver<(u64, Job)>) {
+    // What `Transcribe` uses: the model last asked for with `Load`.
+    let mut current: Option<String> = None;
+    while let Some((seq, job)) = queue.recv().await {
+        match job {
+            Job::Load(id) => match service.load(&id).await {
+                Ok(()) => {
+                    current = Some(id);
+                    out.send(seq, &Response::Loaded);
+                }
+                Err(e) => {
+                    current = None;
+                    out.failed(seq, &e);
+                }
+            },
+            Job::Unload => {
+                service.unload().await;
+                current = None;
+                out.send(seq, &Response::Done);
+            }
+            Job::Delete(id) => {
+                let result = service.delete(&id).await;
+                if result.is_ok() && current.as_deref() == Some(id.as_str()) {
+                    current = None;
+                }
+                out.finish(seq, result);
+            }
+            Job::Transcribe { sample_rate, language, payload } => {
+                let result = match (&current, decode_audio(sample_rate, &payload)) {
+                    (None, _) => Err(Error::NotLoaded),
+                    (_, Err(e)) => Err(e),
+                    (Some(id), Ok(audio)) => service.transcribe(id, &audio, language.as_deref()).await,
+                };
+                match result {
+                    Ok(t) => out.send(seq, &Response::Transcript { text: t.text, language: t.language }),
+                    Err(e) => out.failed(seq, &e),
+                }
+            }
+        }
+    }
+}
+
+fn decode_audio(sample_rate: u32, payload: &[u8]) -> Result<Audio, Error> {
+    if sample_rate == 0 {
+        return Err(Error::BadAudio("no sample rate".into()));
+    }
+    Ok(Audio { sample_rate, samples: frame::bytes_to_samples(payload)? })
+}
+
+fn progress_to(out: Sender, seq: u64) -> ProgressFn {
+    Arc::new(move |p: Progress| {
+        let phase = match p.phase {
+            Phase::Downloading => bulbul_engine_protocol::Phase::Downloading,
+            Phase::Verifying => bulbul_engine_protocol::Phase::Verifying,
+            Phase::Unpacking => bulbul_engine_protocol::Phase::Unpacking,
+            Phase::Done => bulbul_engine_protocol::Phase::Done,
+        };
+        out.send(seq, &Response::Progress { phase, done: p.bytes_done, total: p.bytes_total });
+    })
+}
+
+/// For an app that doesn't name its own.
+fn new_custom_id() -> String {
+    let millis = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis());
+    format!("custom-{millis:x}")
+}

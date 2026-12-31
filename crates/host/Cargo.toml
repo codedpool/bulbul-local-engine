@@ -7,3 +7,6 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+bulbul-engine-core = { workspace = true, features = ["download", "client"] }
+bulbul-engine-protocol = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "sync", "time"] }
