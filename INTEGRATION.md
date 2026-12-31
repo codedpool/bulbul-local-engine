@@ -1,4 +1,4 @@
-# Bulbul handoff for 0.3.2
+# Bulbul handoff for 0.3.3
 
 ## Desktop installation
 
@@ -32,7 +32,7 @@ Attach raw mono little-endian float32 samples to transcribe only. Show transcrip
 
 Low memory mode trades reload time for releasing the backend after dictation. Zero idle timeout disables timed unloading. Estimated_weight_mib rounds unpacked file bytes up to MiB and approximates fully resident weights. Actual RAM depends on mapping, runtime, audio length and device. Keep unknown memory_mb values unknown.
 
-## Beam search (development builds)
+## Beam search
 
 Read `supports_beam` on the selected menu entry. A missing flag means false. For supported transducers, send `{"seq":4,"type":"settings","beam":4}` before dictation. Widths 2 through 8 enable modified beam search. Higher widths can cost more CPU. Use 1 for greedy decoding or 0 to restore automatic selection. A dictionary requires beam search and uses width 4 when the setting is 0 or 1. Omitting the field leaves the setting unchanged. Other models ignore it.
 
@@ -59,7 +59,7 @@ Attach 0.25 to 1 second of mono 16 kHz float32 little-endian PCM to each stream_
 
 Start returns done. Audio returns done or partial with stream_id, stable and preview. Replace the whole overlay on partial, showing stable followed by the revisable preview. Only insert the final transcript from finish. To discard instead, send stream_cancel with the same stream_id and ignore outstanding previews. Cancellation queues behind any active inference. Finish or cancel before switching models.
 
-This is windowed transcription with offline models. Development builds start at two seconds of received audio and adapt the interval to three times the last decode duration, bounded to two through five seconds. Finishing bypasses this delay. Once the window grows past eight seconds, the engine commits a prefix at a quiet point and retains the tail. Model speed affects latency. The overlay may briefly lose provisional words at a boundary. This costs more CPU than batch decoding. Measure on the target device before enabling by default.
+This is windowed transcription with offline models. Previews start at two seconds of received audio and adapt the interval to three times the last decode duration, bounded to two through five seconds. Finishing bypasses this delay. Once the window grows past eight seconds, the engine commits a prefix at a quiet point and retains the tail. Model speed affects latency. The overlay may briefly lose provisional words at a boundary. This costs more CPU than batch decoding. Measure on the target device before enabling by default.
 
 ## Android and distribution
 
