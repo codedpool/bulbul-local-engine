@@ -98,7 +98,9 @@ For hosts starting at 0.3.1, send `stream_start` after loading a model, then `st
 - `stream_finish` returns the final transcript. Use that result for insertion.
 - `stream_cancel` discards the session after any current inference completes.
 
-The desktop host reprocesses the latest audio about every two seconds and commits text near quiet points once the window exceeds eight seconds. This approach works with offline decoders and uses extra CPU. Latency depends on model speed. Android live capture and inference require app-side integration.
+The desktop host starts with previews every two seconds of audio, extends that interval to at most five seconds on slower decoders, and commits text near quiet points once the window exceeds eight seconds. This approach works with offline decoders and uses extra CPU. Latency depends on model speed. Android live capture and inference require app-side integration.
+
+On development builds, check [beam search support](INTEGRATION.md#beam-search-development-builds) before adjusting decoder width.
 
 Starting in 0.3.2, check the menu entry’s `supports_hotwords` flag before sending a [dictionary](INTEGRATION.md#optional-dictionary-in-032) with batch or live audio.
 

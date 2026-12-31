@@ -8,7 +8,7 @@
 //! or hang, moves from GPU to CPU if the GPU is at fault, and drops the backend
 //! after a quiet spell so the model's memory goes back to the computer.
 
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -55,6 +55,7 @@ pub struct Session {
     /// Held apart from `cfg` so a settings change applies at once.
     idle_ms: AtomicU64,
     use_gpu: AtomicBool,
+    beam: AtomicU8,
     low_memory: AtomicBool,
     gpu_failed: std::sync::Mutex<std::collections::HashSet<String>>,
     state: Mutex<Option<Loaded>>,
@@ -68,6 +69,7 @@ impl Session {
             cfg,
             idle_ms,
             use_gpu: AtomicBool::new(true),
+            beam: AtomicU8::new(0),
             low_memory: AtomicBool::new(false),
             gpu_failed: Default::default(),
             state: Mutex::new(None),
@@ -110,6 +112,10 @@ impl Session {
         if self.low_memory.load(Ordering::Relaxed) {
             self.unload().await;
         }
+    }
+
+    pub fn set_beam(&self, width: u8) {
+        self.beam.store(width, Ordering::Relaxed);
     }
 
     pub fn set_low_memory(&self, enabled: bool) {
@@ -171,6 +177,8 @@ impl Session {
         self.ensure(state, model).await?;
         let loaded = state.as_mut().ok_or(Error::NotLoaded)?;
 
+        let width = self.beam.load(Ordering::Relaxed);
+        let beam = (width > 0 && supports_beam(&model.backend, &model.model_type)).then_some(width);
         let mut parts: Vec<String> = Vec::new();
         let mut detected = None;
         for piece in split_at_quiet_points(&audio.samples, audio.sample_rate, model.max_chunk_seconds) {
@@ -186,18 +194,15 @@ impl Session {
             };
             let allowed = self.cfg.transcribe_base_timeout
                 + self.cfg.per_audio_second.mul_f64(piece.duration_ms() as f64 / 1000.0);
-            let transcript = tokio::time::timeout(allowed, loaded.backend.transcribe(piece, language, hotwords))
+            let transcript = tokio::time::timeout(allowed, loaded.backend.transcribe(piece, language, hotwords, beam))
                 .await
                 .map_err(|_| Error::Timeout(format!("transcribing took longer than {} s", allowed.as_secs())))??;
             detected = detected.or(transcript.language);
-            let text = clean_output(&transcript.text);
-            if !text.is_empty() {
-                parts.push(text);
-            }
+            parts.push(transcript.text);
             loaded.last_used = Instant::now();
         }
         loaded.last_used = Instant::now();
-        Ok(Transcript { text: parts.join(" "), language: detected })
+        Ok(Transcript { text: clean_output(&parts.join(" ")), language: detected })
     }
 
     fn hardware(&self, name: &str, backend: &dyn Backend) -> Hardware {
@@ -255,11 +260,12 @@ impl Session {
     }
 }
 
+pub(crate) fn supports_beam(backend: &str, kind: &str) -> bool {
+    backend == "sherpa" && matches!(kind, "transducer" | "zipformer_transducer")
+}
+
 fn is_backend_failure(e: &Error) -> bool {
     matches!(e, Error::WorkerGone(_) | Error::Timeout(_))
 }
 
-/// One line, single spaces, no stray edges. Wording is never changed.
-pub fn clean_output(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
-}
+pub use crate::text::clean_output;

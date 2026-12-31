@@ -49,6 +49,8 @@ pub enum Request {
         /// Release the backend after each dictation, retaining the selection.
         #[serde(default)]
         low_memory: Option<bool>,
+        #[serde(default)]
+        beam: Option<u8>,
     },
     Load {
         model_id: String,
@@ -174,6 +176,8 @@ pub struct MenuEntry {
     pub multilingual: bool,
     #[serde(default)]
     pub supports_hotwords: bool,
+    #[serde(default)]
+    pub supports_beam: bool,
     #[serde(default)]
     pub experimental: bool,
     #[serde(default)]

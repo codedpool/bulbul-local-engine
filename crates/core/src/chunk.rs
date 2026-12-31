@@ -86,22 +86,37 @@ pub fn split_at_quiet_points(samples: &[f32], sample_rate: u32, max_seconds: f32
     ranges.into_iter().map(|(a, b)| &samples[a..b]).collect()
 }
 
+/// Prefer the middle of a sustained pause over a single quiet frame.
+/// For continuous speech retain the quietest-frame fallback.
 /// Index (relative to `window`) of the start of the quietest frame, measured
 /// by mean absolute amplitude. Ties go to the later frame, keeping pieces long.
 fn quietest_point(window: &[f32], frame: usize) -> usize {
     let mut best = window.len() / 2;
     let mut best_energy = f32::MAX;
+    let mut pause = None;
+    let mut quiet_frames = 0;
     let mut i = 0;
     while i + frame <= window.len() {
         let energy = mean_amplitude(&window[i..i + frame]);
+        if energy <= SIGNAL_FLOOR {
+            quiet_frames += 1;
+            if quiet_frames >= 7 {
+                // Use the latest 140 ms of quiet, keeping 70 ms on each side.
+                pause = Some(i + frame - 7 * frame / 2);
+            }
+        } else {
+            quiet_frames = 0;
+        }
         if energy <= best_energy {
             best_energy = energy;
             best = i + frame / 2;
         }
         i += frame;
     }
-    best
+    pause.unwrap_or(best)
 }
+
+const SIGNAL_FLOOR: f32 = 0.0001;
 
 fn mean_amplitude(frame: &[f32]) -> f32 {
     frame.iter().map(|s| s.abs()).sum::<f32>() / frame.len() as f32
@@ -111,7 +126,7 @@ fn mean_amplitude(frame: &[f32]) -> f32 {
 /// Check frames individually so long pauses do not drown out a short utterance.
 pub fn has_signal(samples: &[f32], rate: u32) -> bool {
     rate > 0 && samples.len() >= rate.div_ceil(10) as usize
-        && samples.chunks((rate / 50).max(1) as usize).any(|f| mean_amplitude(f) > 0.0001)
+        && samples.chunks((rate / 50).max(1) as usize).any(|f| mean_amplitude(f) > SIGNAL_FLOOR)
 }
 
 #[cfg(test)]
@@ -173,6 +188,15 @@ mod tests {
             assert!(piece.len() <= max + slack, "piece of {} samples", piece.len());
             assert!(!piece.is_empty());
         }
+    }
+
+    #[test]
+    fn prefers_sustained_pause_over_later_dropout() {
+        let a = audio(10.0, &[(6.0, 240), (7.8, 20)]);
+        let p = split_at_quiet_points(&a, RATE, 8.0);
+        let cut = p[0].len() as f32 / RATE as f32;
+        assert!((6.06..6.18).contains(&cut));
+        assert_eq!(rejoin(&p), a);
     }
 
     #[test]

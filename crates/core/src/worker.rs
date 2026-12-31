@@ -66,7 +66,7 @@ pub fn serve<R: Read, W: Write, T: Transcriber>(
                 greeted = true;
                 write_frame(
                     &mut output,
-                    &Response::Ready { hotwords: true, protocol: PROTOCOL_VERSION, engine: engine.to_string() },
+                    &Response::Ready { beam: true, hotwords: true, protocol: PROTOCOL_VERSION, engine: engine.to_string() },
                     &[],
                 )?;
             }
@@ -83,11 +83,11 @@ pub fn serve<R: Read, W: Write, T: Transcriber>(
                 };
                 write_frame(&mut output, &reply, &[])?;
             }
-            Request::Transcribe { id, sample_rate, language, hotwords } => {
+            Request::Transcribe { id, sample_rate, language, hotwords, beam } => {
                 let reply = match bytes_to_samples(&payload) {
                     Err(e) => Response::Error { id: Some(id), message: e.to_string() },
                     Ok(samples) => {
-                        let opts = TranscribeOptions { language, hotwords };
+                        let opts = TranscribeOptions { language, hotwords, beam };
                         match transcriber.transcribe(&Audio { sample_rate, samples }, &opts) {
                             Ok(t) => Response::Transcript { id, text: t.text, language: t.language },
                             Err(e) => Response::Error { id: Some(id), message: e.to_string() },
@@ -145,7 +145,7 @@ mod tests {
         input.extend(req(&Request::Hello { protocol: PROTOCOL_VERSION }, &[]));
         input.extend(req(&load_req(), &[]));
         input.extend(req(
-            &Request::Transcribe { hotwords: vec!["Bulbul".into()], id: 42, sample_rate: 16_000, language: Some("hi".into()) },
+            &Request::Transcribe { beam: Some(6), hotwords: vec!["Bulbul".into()], id: 42, sample_rate: 16_000, language: Some("hi".into()) },
             &samples_to_bytes(&[0.0; 160]),
         ));
         input.extend(req(&Request::Unload, &[]));
@@ -154,7 +154,7 @@ mod tests {
         let (result, out) = run(input, &mut t);
         result.unwrap();
         assert_eq!(out.len(), 4);
-        assert_eq!(out[0], Response::Ready { hotwords: true, protocol: PROTOCOL_VERSION, engine: "fake".into() });
+        assert_eq!(out[0], Response::Ready { beam: true, hotwords: true, protocol: PROTOCOL_VERSION, engine: "fake".into() });
         assert_eq!(out[1], Response::Loaded { model_id: "m".into() });
         assert_eq!(
             out[2],
@@ -162,6 +162,7 @@ mod tests {
         );
         assert_eq!(out[3], Response::Unloaded);
         assert_eq!(t.last_sample_count, Some(160));
+        assert_eq!(t.last_options.as_ref().unwrap().beam, Some(6));
         assert_eq!(t.last_options.as_ref().unwrap().hotwords, ["Bulbul"]);
         assert_eq!(t.loaded_model(), None, "unloaded at the end");
     }
@@ -195,7 +196,7 @@ mod tests {
         input.extend(req(&load_req(), &[])); // fails once
         input.extend(req(&load_req(), &[])); // then succeeds
         input.extend(req(
-            &Request::Transcribe { hotwords: vec![], id: 9, sample_rate: 16_000, language: None },
+            &Request::Transcribe { beam: None, hotwords: vec![], id: 9, sample_rate: 16_000, language: None },
             &samples_to_bytes(&[0.0; 16]),
         ));
         let (result, out) = run(input, &mut t);
@@ -210,7 +211,7 @@ mod tests {
         let mut t = FakeTranscriber::replying("x");
         let mut input = req(&Request::Hello { protocol: PROTOCOL_VERSION }, &[]);
         input.extend(req(
-            &Request::Transcribe { hotwords: vec![], id: 5, sample_rate: 16_000, language: None },
+            &Request::Transcribe { beam: None, hotwords: vec![], id: 5, sample_rate: 16_000, language: None },
             &samples_to_bytes(&[0.0; 16]),
         ));
         let (result, out) = run(input, &mut t);
@@ -223,7 +224,7 @@ mod tests {
         let mut t = FakeTranscriber::replying("x");
         let mut input = req(&Request::Hello { protocol: PROTOCOL_VERSION }, &[]);
         input.extend(req(&load_req(), &[]));
-        input.extend(req(&Request::Transcribe { hotwords: vec![], id: 6, sample_rate: 16_000, language: None }, &[1, 2, 3]));
+        input.extend(req(&Request::Transcribe { beam: None, hotwords: vec![], id: 6, sample_rate: 16_000, language: None }, &[1, 2, 3]));
         let (result, out) = run(input, &mut t);
         result.unwrap();
         assert!(matches!(&out[2], Response::Error { id: Some(6), .. }));

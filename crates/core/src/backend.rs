@@ -51,7 +51,7 @@ pub trait Backend: Send {
     fn load<'a>(&'a mut self, model: &'a InstalledModel, hw: Hardware) -> BoxFuture<'a, Result<()>>;
 
     /// `audio` is mono and already no longer than the model's maximum.
-    fn transcribe<'a>(&'a mut self, audio: &'a Audio, language: Option<&'a str>, hotwords: &'a [String]) -> BoxFuture<'a, Result<Transcript>>;
+    fn transcribe<'a>(&'a mut self, audio: &'a Audio, language: Option<&'a str>, hotwords: &'a [String], beam: Option<u8>) -> BoxFuture<'a, Result<Transcript>>;
 
     /// Whether this backend can use a GPU at all.
     fn uses_gpu(&self) -> bool {

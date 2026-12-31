@@ -22,7 +22,7 @@ pub struct SherpaTranscriber {
     spec: Option<LoadSpec>,
     /// The language the current SenseVoice recognizer was built for.
     built_language: Option<String>,
-    beam: bool,
+    beam: u8,
 }
 
 // Shared language tokens of the multilingual Whisper checkpoints. Sherpa
@@ -83,14 +83,14 @@ fn encode_hotwords(spec: &LoadSpec, entries: &[String]) -> Result<String> {
 
 impl SherpaTranscriber {
     pub fn new() -> Self {
-        SherpaTranscriber { recognizer: None, spec: None, built_language: None, beam: false }
+        SherpaTranscriber { recognizer: None, spec: None, built_language: None, beam: 1 }
     }
 
-    fn build(spec: &LoadSpec, language: Option<&str>, beam: bool) -> Result<OfflineRecognizer> {
+    fn build(spec: &LoadSpec, language: Option<&str>, beam: u8) -> Result<OfflineRecognizer> {
         let mut cfg = recognizer_config(spec, language)?;
-        if beam {
+        if beam > 1 {
             cfg.decoding_method = Some("modified_beam_search".into());
-            cfg.max_active_paths = 4;
+            cfg.max_active_paths = i32::from(beam);
             cfg.hotwords_score = 2.0;
         }
         OfflineRecognizer::create(&cfg).ok_or_else(|| {
@@ -106,7 +106,7 @@ impl Transcriber for SherpaTranscriber {
     fn load(&mut self, spec: &LoadSpec) -> Result<()> {
         // Free the old model first so two big models are never in memory at once.
         self.unload();
-        let recognizer = Self::build(spec, None, false)?;
+        let recognizer = Self::build(spec, None, 1)?;
         self.recognizer = Some(recognizer);
         self.spec = Some(spec.clone());
         self.built_language = None;
@@ -125,8 +125,13 @@ impl Transcriber for SherpaTranscriber {
             opts.language.as_deref()
         };
 
-        let beam = !opts.hotwords.is_empty();
-        let phrases = if beam { encode_hotwords(&spec, &opts.hotwords)? } else { String::new() };
+        let dictionary = !opts.hotwords.is_empty();
+        let beam = match opts.beam {
+            Some(width @ 2..=8) if matches!(spec.kind, ModelKind::Transducer | ModelKind::ZipformerTransducer) => width,
+            _ if dictionary => 4,
+            _ => 1,
+        };
+        let phrases = if dictionary { encode_hotwords(&spec, &opts.hotwords)? } else { String::new() };
         // SenseVoice takes its language when it's built, so a change of
         // language means rebuilding.
         if beam != self.beam || self.recognizer.is_none()
@@ -139,7 +144,7 @@ impl Transcriber for SherpaTranscriber {
         let recognizer = self.recognizer.as_ref().ok_or(Error::NotLoaded)?;
 
         // The engine has already cut long recordings to the model's limit.
-        let stream = if beam {
+        let stream = if dictionary {
             recognizer.create_stream_with_hotwords(&phrases)
         } else {
             recognizer.create_stream()
@@ -173,7 +178,7 @@ impl Transcriber for SherpaTranscriber {
     fn unload(&mut self) {
         self.recognizer = None;
         self.spec = None;
-        self.beam = false;
+        self.beam = 1;
         self.built_language = None;
     }
 }

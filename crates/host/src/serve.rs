@@ -133,7 +133,14 @@ pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
                 };
                 out.finish(seq, service.add_custom(model));
             }
-            Request::Settings { idle_unload_seconds, num_threads, use_gpu, low_memory } => {
+            Request::Settings { idle_unload_seconds, num_threads, use_gpu, low_memory, beam } => {
+                if let Some(width) = beam {
+                    if width > 8 {
+                        out.error(seq, ErrorKind::Unsupported, "beam must be 0 through 8");
+                        continue;
+                    }
+                    service.set_beam(width);
+                }
                 if let Some(enabled) = low_memory {
                     service.set_low_memory(enabled);
                 }

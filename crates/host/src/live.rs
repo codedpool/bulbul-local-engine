@@ -13,6 +13,13 @@ pub struct Live {
     pending: Vec<f32>,
     stable: String,
     decoded: usize,
+    interval: usize,
+}
+
+// Spend at most about a third of real time on repeat previews. Always
+// commit once the window passes eight seconds, and flush on finish.
+fn preview_interval(elapsed: std::time::Duration) -> usize {
+    ((elapsed.as_secs_f64() * 3.0 * RATE as f64) as usize).clamp(2 * RATE, 5 * RATE)
 }
 
 fn append(text: &mut String, part: &str) {
@@ -46,6 +53,7 @@ pub async fn handle(
             pending: Vec::new(),
             stable: String::new(),
             decoded: 0,
+            interval: 2 * RATE,
         });
         return Ok(Response::Done);
     }
@@ -71,7 +79,7 @@ pub async fn handle(
             return Err(Error::BadAudio("non-finite sample".into()));
         }
         s.pending.extend(samples);
-        if s.pending.len() - s.decoded < 2 * RATE {
+        if s.pending.len() - s.decoded < s.interval && s.pending.len() <= 8 * RATE {
             return Ok(Response::Done);
         }
     }
@@ -88,6 +96,7 @@ pub async fn handle(
             samples: s.pending[..n].to_vec(),
         };
         if bulbul_engine_core::chunk::has_signal(&audio.samples, audio.sample_rate) {
+            let started = std::time::Instant::now();
             let result = service
                 .decode_piece(model, &audio, s.language.as_deref(), &s.hotwords, false)
                 .await;
@@ -102,6 +111,7 @@ pub async fn handle(
             if t.language.is_some() {
                 s.detected = t.language;
             }
+            s.interval = preview_interval(started.elapsed());
             preview = t.text;
         }
         if commit {
@@ -123,7 +133,7 @@ pub async fn handle(
     }
     if finish {
         let response = Response::Transcript {
-            text: std::mem::take(&mut s.stable),
+            text: bulbul_engine_core::text::clean_output(&s.stable),
             language: s.detected.take(),
         };
         *slot = None;
@@ -136,4 +146,12 @@ pub async fn handle(
             preview,
         })
     }
+}
+
+#[test]
+fn preview_cost_is_bounded() {
+    use std::time::Duration;
+    assert_eq!(preview_interval(Duration::ZERO), 2 * RATE);
+    assert_eq!(preview_interval(Duration::from_secs(1)), 3 * RATE);
+    assert_eq!(preview_interval(Duration::from_secs(10)), 5 * RATE);
 }

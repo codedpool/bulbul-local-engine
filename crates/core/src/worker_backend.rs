@@ -72,10 +72,10 @@ impl Backend for WorkerBackend {
         })
     }
 
-    fn transcribe<'a>(&'a mut self, audio: &'a Audio, language: Option<&'a str>, hotwords: &'a [String]) -> BoxFuture<'a, Result<Transcript>> {
+    fn transcribe<'a>(&'a mut self, audio: &'a Audio, language: Option<&'a str>, hotwords: &'a [String], beam: Option<u8>) -> BoxFuture<'a, Result<Transcript>> {
         Box::pin(async move {
             let running = self.running.as_mut().ok_or(Error::NotLoaded)?;
-            running.client.transcribe(audio, language, hotwords).await.map_err(|e| running.tail.annotate(e))
+            running.client.transcribe(audio, language, hotwords, beam).await.map_err(|e| running.tail.annotate(e))
         })
     }
 }

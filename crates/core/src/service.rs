@@ -337,7 +337,8 @@ impl Service {
             backend: m.backend.clone(),
             languages: m.languages.clone(),
             multilingual: m.multilingual,
-            supports_hotwords: supports_hotwords(&m.backend, &m.model_type),
+            supports_beam: crate::session::supports_beam(&m.backend, &m.model_type),
+            supports_hotwords: crate::session::supports_beam(&m.backend, &m.model_type),
             experimental: m.experimental,
             licence: Some(Licence {
                 spdx: m.license.spdx.clone(),
@@ -555,7 +556,7 @@ impl Service {
                 _ => None,
             }
         });
-        if !hotwords.is_empty() && !supports_hotwords(&model.backend, &model.model_type) {
+        if !hotwords.is_empty() && !crate::session::supports_beam(&model.backend, &model.model_type) {
             return Err(Error::Unsupported("this model does not support hotwords".into()));
         }
         self.session.decode_piece(&model, audio, language, hotwords, finished).await
@@ -596,6 +597,10 @@ impl Service {
         self.session.unload().await;
     }
 
+    pub fn set_beam(&self, width: u8) {
+        self.session.set_beam(width);
+    }
+
     pub fn set_low_memory(&self, enabled: bool) {
         self.session.set_low_memory(enabled);
     }
@@ -614,10 +619,6 @@ impl Service {
     }
 }
 
-fn supports_hotwords(backend: &str, kind: &str) -> bool {
-    backend == "sherpa" && matches!(kind, "transducer" | "zipformer_transducer")
-}
-
 fn describe_custom(c: &CustomModel) -> MenuEntry {
     let found = c.paths();
     let disk_bytes = found
@@ -631,7 +632,8 @@ fn describe_custom(c: &CustomModel) -> MenuEntry {
         backend: c.backend.clone(),
         languages: Vec::new(),
         multilingual: true,
-        supports_hotwords: supports_hotwords(&c.backend, &c.model_type),
+        supports_beam: crate::session::supports_beam(&c.backend, &c.model_type),
+        supports_hotwords: crate::session::supports_beam(&c.backend, &c.model_type),
         experimental: false,
         licence: None,
         download_bytes: 0,

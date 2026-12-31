@@ -37,6 +37,7 @@ pub mod store;
 pub mod testing;
 #[cfg(all(test, feature = "download"))]
 mod test_server;
+pub mod text;
 pub mod transcriber;
 pub mod worker;
 #[cfg(feature = "client")]

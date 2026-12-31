@@ -82,7 +82,7 @@ mod tests {
         t.load(&spec).unwrap();
         assert_eq!(t.loaded_model(), Some(entry.id.as_str()));
 
-        let opts = TranscribeOptions { language: Some("hi".into()), hotwords: vec!["Bulbul".into()] };
+        let opts = TranscribeOptions { beam: None, language: Some("hi".into()), hotwords: vec!["Bulbul".into()] };
         let out = t.transcribe(&audio(), &opts).unwrap();
         assert_eq!(out.text, "hello there");
         assert_eq!(out.language.as_deref(), Some("hi"));

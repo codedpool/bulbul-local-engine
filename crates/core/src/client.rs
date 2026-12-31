@@ -18,6 +18,7 @@ pub struct WorkerClient<R, W> {
     writer: W,
     next_id: u64,
     hotwords: bool,
+    beam: bool,
     /// What the worker said it wraps, e.g. `sherpa-onnx 2.0.1`.
     pub engine: String,
 }
@@ -25,12 +26,13 @@ pub struct WorkerClient<R, W> {
 impl<R: AsyncRead + Unpin, W: AsyncWrite + Unpin> WorkerClient<R, W> {
     /// Says hello and checks the worker speaks our protocol version.
     pub async fn handshake(reader: R, writer: W) -> Result<Self> {
-        let mut c = WorkerClient { reader, writer, next_id: 1, hotwords: false, engine: String::new() };
+        let mut c = WorkerClient { reader, writer, next_id: 1, hotwords: false, beam: false, engine: String::new() };
         c.send(&Request::Hello { protocol: PROTOCOL_VERSION }, &[]).await?;
         match c.recv().await? {
-            Response::Ready { protocol, engine, hotwords } if protocol == PROTOCOL_VERSION => {
+            Response::Ready { protocol, engine, hotwords, beam } if protocol == PROTOCOL_VERSION => {
                 c.engine = engine;
                 c.hotwords = hotwords;
+                c.beam = beam;
                 Ok(c)
             }
             Response::Ready { protocol, .. } => Err(Error::Engine(format!(
@@ -59,13 +61,16 @@ impl<R: AsyncRead + Unpin, W: AsyncWrite + Unpin> WorkerClient<R, W> {
         }
     }
 
-    pub async fn transcribe(&mut self, audio: &Audio, language: Option<&str>, hotwords: &[String]) -> Result<Transcript> {
+    pub async fn transcribe(&mut self, audio: &Audio, language: Option<&str>, hotwords: &[String], beam: Option<u8>) -> Result<Transcript> {
+        if beam.is_some() && !self.beam {
+            return Err(Error::Unsupported("update the speech worker for beam search".into()));
+        }
         if !hotwords.is_empty() && !self.hotwords {
             return Err(Error::Unsupported("update the speech worker for hotwords".into()));
         }
         let id = self.next_id;
         self.next_id += 1;
-        let req = Request::Transcribe { hotwords: hotwords.to_vec(), id, sample_rate: audio.sample_rate, language: language.map(str::to_string) };
+        let req = Request::Transcribe { beam, hotwords: hotwords.to_vec(), id, sample_rate: audio.sample_rate, language: language.map(str::to_string) };
         let mut header = encode_frame(&req, &[])?;
         let size = u32::try_from(std::mem::size_of_val(audio.samples.as_slice()))
             .map_err(|_| Error::BadAudio("audio frame too large".into()))?;
@@ -166,7 +171,7 @@ mod tests {
                 let mut payload = vec![0u8; pl];
                 input.read_exact(&mut payload).await.unwrap();
                 let resp = match decode_json::<Req>(&json).unwrap() {
-                    Req::Hello { protocol } => Response::Ready { hotwords: true, protocol, engine: "fake 1".into() },
+                    Req::Hello { protocol } => Response::Ready { beam: true, hotwords: true, protocol, engine: "fake 1".into() },
                     Req::Load { model_id, .. } => {
                         loaded = true;
                         Response::Loaded { model_id }
@@ -208,9 +213,9 @@ mod tests {
     async fn handshake_load_transcribe_unload() {
         with_fake_worker("hello there", |mut c| async move {
             assert_eq!(c.engine, "fake 1");
-            assert!(c.transcribe(&Audio { sample_rate: 16_000, samples: vec![0.0; 16] }, None, &[]).await.is_err());
+            assert!(c.transcribe(&Audio { sample_rate: 16_000, samples: vec![0.0; 16] }, None, &[], None).await.is_err());
             c.load(&spec()).await.unwrap();
-            let t = c.transcribe(&Audio { sample_rate: 16_000, samples: vec![0.0; 16] }, Some("hi"), &[]).await.unwrap();
+            let t = c.transcribe(&Audio { sample_rate: 16_000, samples: vec![0.0; 16] }, Some("hi"), &[], None).await.unwrap();
             assert_eq!(t.text, "hello there");
             c.unload().await.unwrap();
             c.shutdown().await;
@@ -223,7 +228,7 @@ mod tests {
         let (a_read, mut a_write) = duplex(4096);
         let (_b_read, b_write) = duplex(4096);
         let mut buf = Vec::new();
-        write_frame(&mut buf, &Response::Ready { hotwords: false, protocol: PROTOCOL_VERSION + 5, engine: "old".into() }, &[]).unwrap();
+        write_frame(&mut buf, &Response::Ready { beam: true, hotwords: false, protocol: PROTOCOL_VERSION + 5, engine: "old".into() }, &[]).unwrap();
         a_write.write_all(&buf).await.unwrap();
         let err = match WorkerClient::handshake(a_read, b_write).await {
             Err(e) => e.to_string(),

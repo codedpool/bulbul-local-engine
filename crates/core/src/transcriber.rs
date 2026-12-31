@@ -120,6 +120,7 @@ pub struct TranscribeOptions {
     pub language: Option<String>,
     /// Words to favour (the user's dictionary), where the model supports it.
     pub hotwords: Vec<String>,
+    pub beam: Option<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default)]

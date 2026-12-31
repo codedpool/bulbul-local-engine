@@ -45,7 +45,7 @@ pub enum Request {
         num_threads: Option<u32>,
     },
     /// Transcribe the audio in the frame's payload (f32 LE samples).
-    Transcribe { #[serde(default)] hotwords: Vec<String>, id: u64, sample_rate: u32, language: Option<String> },
+    Transcribe { #[serde(default)] beam: Option<u8>, #[serde(default)] hotwords: Vec<String>, id: u64, sample_rate: u32, language: Option<String> },
     /// Free the loaded model's memory.
     Unload,
     /// Exit cleanly.
@@ -56,7 +56,7 @@ pub enum Request {
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Response {
     /// Answer to `Hello`: the worker's version and the engine it wraps.
-    Ready { #[serde(default)] hotwords: bool, protocol: u32, engine: String },
+    Ready { #[serde(default)] beam: bool, #[serde(default)] hotwords: bool, protocol: u32, engine: String },
     Loaded { model_id: String },
     Transcript { id: u64, text: String, language: Option<String> },
     Unloaded,
