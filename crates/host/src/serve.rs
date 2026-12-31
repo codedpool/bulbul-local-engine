@@ -21,6 +21,7 @@ use crate::output::{Sender, Writer};
 enum Job {
     Load(String),
     Unload,
+    Prune,
     Delete(String),
     Transcribe { sample_rate: u32, language: Option<String>, payload: Vec<u8>, _budget: OwnedSemaphorePermit },
 }
@@ -131,11 +132,15 @@ pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
                 };
                 out.finish(seq, service.add_custom(model));
             }
-            Request::Settings { idle_unload_seconds, num_threads, use_gpu } => {
+            Request::Settings { idle_unload_seconds, num_threads, use_gpu, low_memory } => {
+                if let Some(enabled) = low_memory {
+                    service.set_low_memory(enabled);
+                }
                 service.settings(idle_unload_seconds, num_threads, use_gpu);
                 out.send(seq, &Response::Done);
             }
             Request::Load { model_id } => queue(Job::Load(model_id)),
+            Request::Prune => queue(Job::Prune),
             Request::Unload => queue(Job::Unload),
             Request::Delete { model_id } => queue(Job::Delete(model_id)),
             Request::Transcribe { sample_rate, language } => {
@@ -176,10 +181,11 @@ async fn run_jobs(service: Arc<Service>, out: Sender, mut queue: mpsc::Receiver<
                     out.send(seq, &Response::Loaded);
                 }
                 Err(e) => {
-                    current = None;
+                    // Keep the previous selection for the next dictation.
                     out.failed(seq, &e);
                 }
             },
+            Job::Prune => out.finish(seq, service.prune().await),
             Job::Unload => {
                 service.unload().await;
                 current = None;
@@ -193,7 +199,9 @@ async fn run_jobs(service: Arc<Service>, out: Sender, mut queue: mpsc::Receiver<
                 out.finish(seq, result);
             }
             Job::Transcribe { sample_rate, language, payload, _budget } => {
-                let result = match (&current, decode_audio(sample_rate, &payload)) {
+                let audio = decode_audio(sample_rate, &payload);
+                drop(payload);
+                let result = match (&current, audio) {
                     (None, _) => Err(Error::NotLoaded),
                     (_, Err(e)) => Err(e),
                     (Some(id), Ok(audio)) => service.transcribe(id, &audio, language.as_deref()).await,

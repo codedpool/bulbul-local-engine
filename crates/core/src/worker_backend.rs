@@ -52,6 +52,8 @@ impl WorkerBackend {
 }
 
 impl Backend for WorkerBackend {
+    fn program(&self, _: Hardware) -> Option<PathBuf> { Some(self.program.clone()) }
+
     fn load<'a>(&'a mut self, model: &'a InstalledModel, _hw: Hardware) -> BoxFuture<'a, Result<()>> {
         Box::pin(async move {
             let kind = ModelKind::parse(&model.model_type).ok_or_else(|| {

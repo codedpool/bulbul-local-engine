@@ -9,7 +9,7 @@ use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
 use crate::error::{Error, Result};
 use crate::worker_protocol::{
-    decode_json, encode_frame, parse_header, samples_to_bytes, Request, Response, PROTOCOL_VERSION,
+    decode_json, encode_frame, parse_header, Request, Response, PROTOCOL_VERSION,
 };
 use crate::transcriber::{Audio, LoadSpec, Transcript};
 
@@ -60,11 +60,22 @@ impl<R: AsyncRead + Unpin, W: AsyncWrite + Unpin> WorkerClient<R, W> {
     pub async fn transcribe(&mut self, audio: &Audio, language: Option<&str>) -> Result<Transcript> {
         let id = self.next_id;
         self.next_id += 1;
-        self.send(
-            &Request::Transcribe { id, sample_rate: audio.sample_rate, language: language.map(str::to_string) },
-            &samples_to_bytes(&audio.samples),
-        )
-        .await?;
+        let req = Request::Transcribe { id, sample_rate: audio.sample_rate, language: language.map(str::to_string) };
+        let mut header = encode_frame(&req, &[])?;
+        let size = u32::try_from(std::mem::size_of_val(audio.samples.as_slice()))
+            .map_err(|_| Error::BadAudio("audio frame too large".into()))?;
+        header[4..8].copy_from_slice(&size.to_le_bytes());
+        parse_header(header[..8].try_into().unwrap())?;
+        self.writer.write_all(&header).await.map_err(gone)?;
+        // Stream PCM directly into the pipe with bounded scratch space.
+        let mut buf = vec![0u8; 64 * 1024];
+        for chunk in audio.samples.chunks(buf.len() / 4) {
+            for (dst, sample) in buf.chunks_exact_mut(4).zip(chunk) {
+                dst.copy_from_slice(&sample.to_le_bytes());
+            }
+            self.writer.write_all(&buf[..chunk.len() * 4]).await.map_err(gone)?;
+        }
+        self.writer.flush().await.map_err(gone)?;
         loop {
             match self.recv().await? {
                 Response::Transcript { id: got, text, language } if got == id => {

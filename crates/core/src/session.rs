@@ -55,6 +55,7 @@ pub struct Session {
     /// Held apart from `cfg` so a settings change applies at once.
     idle_ms: AtomicU64,
     use_gpu: AtomicBool,
+    low_memory: AtomicBool,
     gpu_failed: std::sync::Mutex<std::collections::HashSet<String>>,
     state: Mutex<Option<Loaded>>,
 }
@@ -67,6 +68,7 @@ impl Session {
             cfg,
             idle_ms,
             use_gpu: AtomicBool::new(true),
+            low_memory: AtomicBool::new(false),
             gpu_failed: Default::default(),
             state: Mutex::new(None),
         })
@@ -82,7 +84,7 @@ impl Session {
     /// time: concurrent calls queue up.
     pub async fn transcribe(&self, model: &InstalledModel, audio: &Audio, language: Option<&str>) -> Result<Transcript> {
         let mut state = self.state.lock().await;
-        match self.attempt(&mut state, model, audio, language).await {
+        let result = match self.attempt(&mut state, model, audio, language).await {
             Err(e) if is_backend_failure(&e) => {
                 self.blame_gpu(&model.backend, state.as_ref().map(|l| l.hardware));
                 *state = None;
@@ -93,28 +95,52 @@ impl Session {
                 retry
             }
             other => other,
+        };
+        if self.low_memory.load(Ordering::Relaxed) {
+            *state = None;
         }
+        result
+    }
+
+    pub fn set_low_memory(&self, enabled: bool) {
+        self.low_memory.store(enabled, Ordering::Relaxed);
+    }
+
+    pub fn wants_gpu(&self) -> bool {
+        self.use_gpu.load(Ordering::Relaxed)
     }
 
     async fn ensure(&self, state: &mut Option<Loaded>, model: &InstalledModel) -> Result<()> {
-        if state.as_ref().is_some_and(|l| &l.model == model) {
+        if state.as_ref().is_some_and(|l| &l.model == model && l.hardware == self.hardware(&model.backend, l.backend.as_ref())) {
             return Ok(());
         }
         // Free the old model first so two are never in memory at once.
         *state = None;
+        let mut rollback = None;
         loop {
-            let mut backend = self.backends.create(&model.backend)?;
-            let hardware = self.hardware(&model.backend, backend.as_ref());
+            let fallback = rollback.is_some();
+            let mut backend = match rollback.take() {
+                Some(previous) => previous,
+                None => self.backends.create(&model.backend)?,
+            };
+            let hardware = if fallback { Hardware::Cpu } else { self.hardware(&model.backend, backend.as_ref()) };
             let loading = tokio::time::timeout(self.cfg.load_timeout, backend.load(model, hardware)).await;
             let result = loading
                 .unwrap_or_else(|_| Err(Error::Timeout(format!("loading {} took too long", model.id))));
             match result {
                 Ok(()) => {
+                    if let Some(path) = backend.program(hardware) {
+                        self.backends.remember(model, &path);
+                    }
                     *state = Some(Loaded { backend, model: model.clone(), hardware, last_used: Instant::now() });
                     return Ok(());
                 }
-                Err(e) if hardware == Hardware::Gpu && is_backend_failure(&e) => {
+                Err(_) if hardware == Hardware::Gpu => {
                     self.blame_gpu(&model.backend, Some(hardware));
+                }
+                Err(e) if !fallback => {
+                    rollback = backend.program(hardware).and_then(|path| self.backends.previous(model, &path));
+                    if rollback.is_none() { return Err(e); }
                 }
                 Err(e) => return Err(e),
             }
@@ -134,10 +160,16 @@ impl Session {
         let mut parts: Vec<String> = Vec::new();
         let mut detected = None;
         for piece in split_at_quiet_points(&audio.samples, audio.sample_rate, model.max_chunk_seconds) {
-            let piece = Audio { sample_rate: audio.sample_rate, samples: piece.to_vec() };
+            let owned;
+            let piece = if piece.len() == audio.samples.len() {
+                audio
+            } else {
+                owned = Audio { sample_rate: audio.sample_rate, samples: piece.to_vec() };
+                &owned
+            };
             let allowed = self.cfg.transcribe_base_timeout
                 + self.cfg.per_audio_second.mul_f64(piece.duration_ms() as f64 / 1000.0);
-            let transcript = tokio::time::timeout(allowed, loaded.backend.transcribe(&piece, language))
+            let transcript = tokio::time::timeout(allowed, loaded.backend.transcribe(piece, language))
                 .await
                 .map_err(|_| Error::Timeout(format!("transcribing took longer than {} s", allowed.as_secs())))??;
             detected = detected.or(transcript.language);

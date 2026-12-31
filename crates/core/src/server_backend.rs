@@ -261,6 +261,16 @@ impl ServerBackend {
 }
 
 impl Backend for ServerBackend {
+    fn program(&self, hw: Hardware) -> Option<PathBuf> {
+        if let Some(root) = &self.programs.runner {
+            return Some(root.join("server.py"));
+        }
+        match hw {
+            Hardware::Gpu => self.programs.gpu.clone(),
+            Hardware::Cpu => self.programs.cpu.clone().or_else(|| self.programs.gpu.clone()),
+        }
+    }
+
     fn load<'a>(&'a mut self, model: &'a InstalledModel, hw: Hardware) -> BoxFuture<'a, Result<()>> {
         Box::pin(async move {
             self.running = None;

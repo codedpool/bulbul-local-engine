@@ -46,6 +46,8 @@ impl InstalledModel {
 /// One running backend holding at most one model. Dropping it ends its
 /// process and frees the model's memory.
 pub trait Backend: Send {
+    fn program(&self, _hw: Hardware) -> Option<PathBuf> { None }
+
     fn load<'a>(&'a mut self, model: &'a InstalledModel, hw: Hardware) -> BoxFuture<'a, Result<()>>;
 
     /// `audio` is mono and already no longer than the model's maximum.
@@ -63,4 +65,9 @@ pub trait Backends: Send + Sync + 'static {
     fn supports(&self, backend: &str, model_type: &str) -> bool;
 
     fn create(&self, backend: &str) -> Result<Box<dyn Backend>>;
+
+    fn remember(&self, _model: &InstalledModel, _program: &std::path::Path) {}
+    fn previous(&self, _model: &InstalledModel, _failed: &std::path::Path) -> Option<Box<dyn Backend>> {
+        None
+    }
 }

@@ -46,11 +46,15 @@ pub enum Request {
         num_threads: Option<u32>,
         #[serde(default)]
         use_gpu: Option<bool>,
+        /// Release the backend after each dictation, retaining the selection.
+        #[serde(default)]
+        low_memory: Option<bool>,
     },
     Load {
         model_id: String,
     },
     Unload,
+    Prune,
     /// The audio is the frame's payload.
     Transcribe {
         sample_rate: u32,

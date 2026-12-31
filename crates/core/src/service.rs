@@ -120,6 +120,31 @@ impl Programs {
         }
     }
 
+    // Only programs from verified catalogs can be selected by a receipt.
+    fn installed_components(&self) -> Vec<(crate::components::Component, PathBuf)> {
+        let platform = crate::engine::platform_key();
+        let mut seen = std::collections::HashSet::new();
+        let mut installed = Vec::new();
+        for list in self.components.read().unwrap_or_else(|e| e.into_inner()).iter() {
+            for c in &list.components {
+                if Some(c.platform.as_str()) == platform {
+                    if let Some(path) = self.store.program(c) {
+                        if seen.insert(path.clone()) {
+                            installed.push((c.clone(), path));
+                        }
+                    }
+                }
+            }
+        }
+        installed
+    }
+
+    fn receipt(&self, model: &InstalledModel) -> PathBuf {
+        use sha2::{Digest, Sha256};
+        let id = crate::download::hex(&Sha256::digest(model.id.as_bytes()));
+        self.cache.join("working").join(id)
+    }
+
     fn components(&self) -> Arc<Components> {
         self.components.read().unwrap_or_else(|e| e.into_inner())[0].clone()
     }
@@ -136,6 +161,38 @@ impl Backends for Registry {
             RUNNER => self.0.has_adapter(model_type),
             _ => false,
         }
+    }
+
+    fn remember(&self, model: &InstalledModel, program: &Path) {
+        let path = self.0.receipt(model);
+        if let Some((c, _)) = self.0.installed_components().into_iter().find(|(_, p)| p == program) {
+            let _ = std::fs::create_dir_all(self.0.cache.join("working"));
+            if let Err(e) = std::fs::write(path, c.sha256) {
+                eprintln!("could not remember working backend: {e}");
+            }
+        }
+    }
+
+    fn previous(&self, model: &InstalledModel, failed: &Path) -> Option<Box<dyn Backend>> {
+        let digest = std::fs::read_to_string(self.0.receipt(model)).ok()?;
+        let (_, path) = self.0.installed_components().into_iter()
+            .find(|(c, p)| c.sha256 == digest && c.name == model.backend && p != failed)?;
+        let name = model.backend.as_str();
+        if name == "sherpa" { return Some(Box::new(WorkerBackend::new(path))); }
+        let mut programs = ServerPrograms {
+            cpu: Some(path.clone()), gpu: None, cache: self.0.cache.join(name), runner: None,
+        };
+        let server = match name {
+            LLAMA => Server::Llama,
+            WHISPER => Server::Whisper,
+            RUNNER => {
+                programs.cache = self.0.runner_data.clone();
+                programs.runner = Some(path.parent()?.to_owned());
+                Server::Runner
+            }
+            _ => return None,
+        };
+        Some(Box::new(ServerBackend::new(server, programs).ok()?))
     }
 
     fn create(&self, backend: &str) -> Result<Box<dyn Backend>> {
@@ -197,7 +254,8 @@ impl Service {
             runner_data: data_dir.join(RUNNER),
             components: RwLock::new(generations(&cache, Components::bundled()?).into_iter().map(Arc::new).collect()),
             store: ComponentStore::new(data_dir.join("backends")),
-            beside,
+            // Published engines must never prefer a loose executable or adapter.
+            beside: if option_env!("BULBUL_ENGINE_PUBLIC_KEY").is_some() { None } else { beside },
         });
         let registry = Arc::new(Registry(programs.clone()));
         let session = Session::new(registry.clone(), SessionConfig::default());
@@ -370,8 +428,18 @@ impl Service {
         if wanted.is_empty() {
             return Err(Error::Unsupported(format!("there is no {backend} backend for this computer yet")));
         }
+        let has_cpu = wanted.iter().any(|c| c.variant == "cpu");
         for component in wanted {
-            self.programs.store.install(&self.installer, component, cancel, on_progress.clone()).await?;
+            let optional = has_cpu && component.variant != "cpu";
+            if optional && !self.session.wants_gpu() {
+                continue;
+            }
+            if let Err(e) = self.programs.store.install(&self.installer, component, cancel, on_progress.clone()).await {
+                if !optional || cancel.is_cancelled() {
+                    return Err(e);
+                }
+                eprintln!("{} unavailable, using CPU: {e}", component.variant);
+            }
         }
         Ok(())
     }
@@ -484,8 +552,39 @@ impl Service {
         self.session.transcribe(&model, audio, language).await
     }
 
+    /// Explicit maintenance only. Keep the two latest installed copies of
+    /// each variant plus every model's working revision. Never scan user folders.
+    pub async fn prune(&self) -> Result<()> {
+        let _guard = self.provisioning.lock().await;
+        if self.session.loaded_model().await.is_some() || !lock(&self.downloads).is_empty() {
+            return Err(Error::Engine("unload and finish downloads before pruning".into()));
+        }
+        let mut protected = std::collections::HashSet::new();
+        let working = self.cache.join("working");
+        if working.exists() {
+            for file in std::fs::read_dir(&working).map_err(|e| Error::io(&working, e))? {
+                let path = file.map_err(|e| Error::io(&working, e))?.path();
+                protected.insert(std::fs::read_to_string(&path).map_err(|e| Error::io(&path, e))?);
+            }
+        }
+        let mut counts = HashMap::new();
+        for (c, _) in self.programs.installed_components() {
+            let count = counts.entry((c.name.clone(), c.variant.clone())).or_insert(0);
+            *count += 1;
+            if *count > 2 && !protected.contains(&c.sha256) {
+                let dir = self.programs.store.dir(&c);
+                std::fs::remove_dir_all(&dir).map_err(|e| Error::io(&dir, e))?;
+            }
+        }
+        Ok(())
+    }
+
     pub async fn unload(&self) {
         self.session.unload().await;
+    }
+
+    pub fn set_low_memory(&self, enabled: bool) {
+        self.session.set_low_memory(enabled);
     }
 
     /// The user's preferences; `None` leaves a setting as it is.

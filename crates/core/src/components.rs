@@ -104,7 +104,7 @@ impl ComponentStore {
         ComponentStore { root: root.into() }
     }
 
-    fn dir(&self, c: &Component) -> PathBuf {
+    pub(crate) fn dir(&self, c: &Component) -> PathBuf {
         self.root.join(&c.name).join(format!("{}-{}", c.version, c.variant))
     }
 
