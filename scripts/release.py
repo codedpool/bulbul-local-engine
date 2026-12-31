@@ -29,6 +29,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OWN = ("sherpa", "runner")
+SERVERS = {
+    ("llamacpp", "macos-x86_64", "cpu"),
+    ("whispercpp", "macos-x86_64", "cpu"),
+    ("whispercpp", "macos-aarch64", "metal"),
+    *(("whispercpp", f"{os}-{arch}", "vulkan")
+      for os in ("windows", "linux") for arch in ("x86_64", "aarch64")),
+}
+
+
+def managed(c):
+    return c["name"] in OWN or (c["name"], c["platform"], c["variant"]) in SERVERS
+
 PROTOCOL_SRC = ROOT / "crates" / "protocol" / "src" / "lib.rs"
 
 
@@ -101,14 +113,27 @@ def backends(built, out, base):
         # PyTorch publishes no builds for Intel Macs.
         if folder.name != "macos-x86_64":
             own.append(component("runner", folder.name, runner, base, "tar_gz", "server.py"))
+    if len(platforms(built)) != 6:
+        sys.exit("incomplete worker matrix")
+    for name, platform, variant in sorted(SERVERS):
+        folder = Path("staged") / f"server-{name}-{platform}-{variant}"
+        server = program_in(folder, "whisper-server" if name == "whispercpp" else "llama-server")
+        packed = out / f"bulbul-engine-{name}-{version()}-{platform}-{variant}.gz"
+        pack_gz(server, packed)
+        c = component(name, platform, packed, base, "gz", server.name)
+        c["variant"] = variant
+        own.append(c)
     write_json(out / "own-components.json", {"components": own})
 
 
 def components(own_file, out):
     pinned = json.loads((ROOT / "crates" / "core" / "components.json").read_text(encoding="utf-8"))
     own = json.loads(Path(own_file).read_text(encoding="utf-8"))["components"]
-    merged = [c for c in pinned["components"] if c["name"] not in OWN]
-    merged += [c for c in own if c["name"] in OWN]
+    merged = [c for c in pinned["components"] if not managed(c)]
+    merged += [c for c in own if managed(c)]
+    keys = {(c["name"], c["platform"], c["variant"]) for c in merged}
+    if len(keys) != len(merged) or not SERVERS <= keys:
+        sys.exit("duplicate or missing native server builds")
     write_json(out, {"schema": 1, "version": int(time.time()), "components": merged})
 
 

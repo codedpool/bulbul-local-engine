@@ -1,0 +1,336 @@
+# Third-party notices for Bulbul Engine 0.3.0
+
+Bulbul Engine is GPL-3.0-only. Keep LICENSE, this inventory and THIRD_PARTY_LICENSES.txt with distributions. The inventory includes optional downloads, build tools and target-specific dependencies. Check the selected binaries and model terms before bundling them.
+
+## Native and runtime sources
+
+- [cpp-httplib](https://github.com/yhirose/cpp-httplib/tree/master) (master)
+- [cpython](https://github.com/python/cpython/tree/v3.12.13) (v3.12.13)
+- [hclust-cpp](https://github.com/csukuangfj/hclust-cpp/tree/2026-02-25) (2026-02-25)
+- [json](https://github.com/nlohmann/json/tree/v3.12.0) (v3.12.0)
+- [kaldi-decoder](https://github.com/k2-fsa/kaldi-decoder/tree/v0.6.5) (v0.6.5)
+- [kaldi-hmm-gmm](https://github.com/csukuangfj/kaldi-hmm-gmm/tree/v1.4.0) (v1.4.0)
+- [kaldi-native-fbank](https://github.com/csukuangfj/kaldi-native-fbank/tree/v1.24.0) (v1.24.0)
+- [kaldi-native-io](https://github.com/csukuangfj/kaldi_native_io/tree/v1.23.2) (v1.23.2)
+- [kaldifst](https://github.com/k2-fsa/kaldifst/tree/v1.9.2) (v1.9.2)
+- [kissfft](https://github.com/mborgerding/kissfft/tree/febd4caeed32e33ad8b2e0bb5ea77542c40f18ec) (febd4caeed32e33ad8b2e0bb5ea77542c40f18ec)
+- [llama.cpp](https://github.com/ggml-org/llama.cpp/tree/7b923e60af99239b876f33c192b736623ab573cf) (7b923e60af99239b876f33c192b736623ab573cf)
+- [onnxruntime](https://github.com/microsoft/onnxruntime/tree/v1.32.0) (v1.32.0)
+- [openfst](https://github.com/csukuangfj/openfst/tree/v1.8.5-2026-11-21) (v1.8.5-2026-11-21)
+- [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/tree/a54ab46e41b8bf0463ef1ea2c5016d36acb3130f) (a54ab46e41b8bf0463ef1ea2c5016d36acb3130f)
+- [simple-sentencepiece](https://github.com/pkufool/simple-sentencepiece/tree/v0.7) (v0.7)
+- [utf8proc](https://github.com/JuliaStrings/utf8proc/tree/v2.12.0) (v2.12.0)
+- [uv](https://github.com/astral-sh/uv/tree/0.14.0) (0.14.0)
+- [vulkan-headers](https://github.com/KhronosGroup/Vulkan-Headers/tree/main) (main)
+- [whisper.cpp](https://github.com/ggml-org/whisper.cpp/tree/5eaee0cc9024eb9e9a99469199920c8b7f5cb9ec) (5eaee0cc9024eb9e9a99469199920c8b7f5cb9ec)
+
+## Cargo dependency inventory
+
+Includes transitive and build dependencies from Cargo.lock. Dual licenses are listed as declared.
+
+- adler2 2.0.1 — 0BSD OR MIT OR Apache-2.0
+- aes 0.9.4 — MIT OR Apache-2.0
+- atomic-waker 1.1.2 — Apache-2.0 OR MIT
+- base64 0.22.1 — MIT OR Apache-2.0
+- base64 0.23.1 — MIT OR Apache-2.0
+- bitflags 2.13.2 — MIT OR Apache-2.0
+- block-buffer 0.10.4 — MIT OR Apache-2.0
+- block-buffer 0.12.1 — MIT OR Apache-2.0
+- bumpalo 3.20.3 — MIT OR Apache-2.0
+- bytes 1.12.2 — MIT
+- bzip2 0.4.4 — MIT/Apache-2.0
+- bzip2 0.6.1 — MIT OR Apache-2.0
+- bzip2-sys 0.1.13+1.0.8 — MIT/Apache-2.0
+- cc 1.11.1 — MIT OR Apache-2.0
+- cfg-if 1.0.5 — MIT OR Apache-2.0
+- cfg_aliases 0.2.2 — MIT
+- chacha20 0.10.2 — MIT OR Apache-2.0
+- cipher 0.5.2 — MIT OR Apache-2.0
+- cmov 0.5.4 — Apache-2.0 OR MIT
+- const-oid 0.10.3 — Apache-2.0 OR MIT
+- constant_time_eq 0.6.1 — CC0-1.0 OR MIT-0 OR Apache-2.0
+- cpubits 0.1.1 — MIT OR Apache-2.0
+- cpufeatures 0.2.17 — MIT OR Apache-2.0
+- cpufeatures 0.3.1 — MIT OR Apache-2.0
+- crc32fast 1.5.5 — MIT OR Apache-2.0
+- crypto-common 0.1.7 — MIT OR Apache-2.0
+- crypto-common 0.2.2 — MIT OR Apache-2.0
+- ctutils 0.4.8 — Apache-2.0 OR MIT
+- deflate64 0.1.12 — MIT
+- deranged 0.5.9 — MIT OR Apache-2.0
+- digest 0.10.7 — MIT OR Apache-2.0
+- digest 0.11.3 — MIT OR Apache-2.0
+- displaydoc 0.2.7 — MIT OR Apache-2.0
+- equivalent 1.0.3 — Apache-2.0 OR MIT
+- errno 0.3.15 — MIT OR Apache-2.0
+- fastrand 2.5.0 — Apache-2.0 OR MIT
+- filetime 0.2.29 — MIT/Apache-2.0
+- find-msvc-tools 0.1.15 — MIT OR Apache-2.0
+- flate2 1.1.11 — MIT OR Apache-2.0
+- form_urlencoded 1.2.2 — MIT OR Apache-2.0
+- fs4 1.1.1 — MIT OR Apache-2.0
+- futures-channel 0.3.34 — MIT OR Apache-2.0
+- futures-core 0.3.34 — MIT OR Apache-2.0
+- futures-task 0.3.34 — MIT OR Apache-2.0
+- futures-util 0.3.34 — MIT OR Apache-2.0
+- generic-array 0.14.7 — MIT
+- getrandom 0.2.17 — MIT OR Apache-2.0
+- getrandom 0.4.3 — MIT OR Apache-2.0
+- hashbrown 0.17.1 — MIT OR Apache-2.0
+- hmac 0.13.0 — MIT OR Apache-2.0
+- http 1.6.0 — MIT OR Apache-2.0
+- http-body 1.1.0 — MIT
+- http-body-util 0.1.5 — MIT
+- httparse 1.10.1 — MIT OR Apache-2.0
+- hybrid-array 0.4.15 — MIT OR Apache-2.0
+- hyper 1.13.1 — MIT
+- hyper-rustls 0.27.11 — Apache-2.0 OR ISC OR MIT
+- hyper-util 0.1.23 — MIT
+- icu_collections 2.4.0 — Unicode-3.0
+- icu_locale_core 2.4.0 — Unicode-3.0
+- icu_normalizer 2.4.0 — Unicode-3.0
+- icu_normalizer_data 2.4.0 — Unicode-3.0
+- icu_properties 2.4.0 — Unicode-3.0
+- icu_properties_data 2.4.0 — Unicode-3.0
+- icu_provider 2.4.0 — Unicode-3.0
+- idna 1.1.0 — MIT OR Apache-2.0
+- idna_adapter 1.2.2 — Apache-2.0 OR MIT
+- indexmap 2.14.2 — Apache-2.0 OR MIT
+- inout 0.2.6 — MIT OR Apache-2.0
+- ipnet 2.12.3 — MIT OR Apache-2.0
+- itoa 1.0.19 — MIT OR Apache-2.0
+- jobserver 0.1.35 — MIT OR Apache-2.0
+- js-sys 0.3.107 — MIT OR Apache-2.0
+- libbz2-rs-sys 0.2.6 — bzip2-1.0.6
+- libc 0.2.191 — MIT OR Apache-2.0
+- linux-raw-sys 0.12.1 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+- litemap 0.8.3 — Unicode-3.0
+- log 0.4.35 — MIT OR Apache-2.0
+- lru-slab 0.1.3 — MIT OR Apache-2.0 OR Zlib
+- lzma-rust2 0.25.0 — Apache-2.0
+- memchr 2.8.3 — Unlicense OR MIT
+- mime 0.3.18 — MIT OR Apache-2.0
+- mime_guess 2.0.5 — MIT
+- minisign-verify 0.2.5 — MIT
+- miniz_oxide 0.9.1 — MIT OR Zlib OR Apache-2.0
+- mio 1.2.6 — MIT
+- nix 0.31.3 — MIT
+- num-conv 0.2.2 — MIT OR Apache-2.0
+- once_cell 1.21.4 — MIT OR Apache-2.0
+- pbkdf2 0.13.0 — MIT OR Apache-2.0
+- percent-encoding 2.3.2 — MIT OR Apache-2.0
+- pin-project-lite 0.2.17 — Apache-2.0 OR MIT
+- pkg-config 0.3.34 — MIT OR Apache-2.0
+- potential_utf 0.1.6 — Unicode-3.0
+- powerfmt 0.2.1 — MIT OR Apache-2.0
+- ppmd-rust 1.5.2 — CC0-1.0 OR MIT-0
+- proc-macro2 1.0.107 — MIT OR Apache-2.0
+- quinn 0.11.12 — MIT OR Apache-2.0
+- quinn-proto 0.11.19 — MIT OR Apache-2.0
+- quinn-udp 0.5.16 — MIT OR Apache-2.0
+- quote 1.0.47 — MIT OR Apache-2.0
+- r-efi 6.0.0 — MIT OR Apache-2.0 OR LGPL-2.1-or-later
+- rand 0.10.5 — MIT OR Apache-2.0
+- rand_core 0.10.1 — MIT OR Apache-2.0
+- rand_pcg 0.10.3 — MIT OR Apache-2.0
+- reqwest 0.12.28 — MIT OR Apache-2.0
+- ring 0.17.14 — Apache-2.0 AND ISC
+- rustc-hash 2.1.5 — Apache-2.0 OR MIT
+- rustix 1.1.6 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+- rustls 0.23.46 — Apache-2.0 OR ISC OR MIT
+- rustls-pki-types 1.16.0 — MIT OR Apache-2.0
+- rustls-webpki 0.103.17 — ISC
+- rustversion 1.0.23 — MIT OR Apache-2.0
+- ryu 1.0.23 — Apache-2.0 OR BSL-1.0
+- serde 1.0.229 — MIT OR Apache-2.0
+- serde_core 1.0.229 — MIT OR Apache-2.0
+- serde_derive 1.0.229 — MIT OR Apache-2.0
+- serde_json 1.0.154 — MIT OR Apache-2.0
+- serde_urlencoded 0.7.1 — MIT/Apache-2.0
+- sha1 0.11.0 — MIT OR Apache-2.0
+- sha2 0.10.9 — MIT OR Apache-2.0
+- sha2 0.11.1 — MIT OR Apache-2.0
+- sherpa-onnx 2.0.4 — Apache-2.0
+- sherpa-onnx-sys 2.0.4 — Apache-2.0
+- shlex 2.0.1 — MIT OR Apache-2.0
+- signal-hook-registry 1.4.9 — MIT OR Apache-2.0
+- simd-adler32 0.3.10 — MIT
+- slab 0.4.12 — MIT
+- smallvec 1.16.5 — MIT OR Apache-2.0
+- socket2 0.6.7 — MIT OR Apache-2.0
+- stable_deref_trait 1.2.1 — MIT OR Apache-2.0
+- subtle 2.6.1 — BSD-3-Clause
+- syn 2.0.119 — MIT OR Apache-2.0
+- syn 3.0.10 — MIT OR Apache-2.0
+- sync_wrapper 1.0.3 — Apache-2.0
+- synstructure 0.14.0 — MIT
+- tar 0.4.46 — MIT OR Apache-2.0
+- tempfile 3.27.0 — MIT OR Apache-2.0
+- thiserror 2.0.21 — MIT OR Apache-2.0
+- thiserror-impl 2.0.21 — MIT OR Apache-2.0
+- time 0.3.55 — MIT OR Apache-2.0
+- time-core 0.1.9 — MIT OR Apache-2.0
+- tinystr 0.8.5 — Unicode-3.0
+- tinyvec 1.13.3 — Zlib OR Apache-2.0 OR MIT
+- tokio 1.55.1 — MIT
+- tokio-macros 2.7.2 — MIT
+- tokio-rustls 0.26.6 — MIT OR Apache-2.0
+- tower 0.5.3 — MIT
+- tower-http 0.6.11 — MIT
+- tower-layer 0.3.3 — MIT
+- tower-service 0.3.3 — MIT
+- tracing 0.1.45 — MIT
+- tracing-core 0.1.37 — MIT
+- try-lock 0.2.5 — MIT
+- typed-path 0.13.0 — MIT OR Apache-2.0
+- typenum 1.20.1 — MIT OR Apache-2.0
+- unicase 2.10.0 — MIT OR Apache-2.0
+- unicode-ident 1.0.27 — (MIT OR Apache-2.0) AND Unicode-3.0
+- untrusted 0.9.0 — ISC
+- ureq 2.12.1 — MIT OR Apache-2.0
+- url 2.5.8 — MIT OR Apache-2.0
+- utf8_iter 1.1.0 — Apache-2.0 OR MIT
+- utf_types 1.0.0 — Apache-2.0 OR MIT
+- version_check 0.9.5 — MIT/Apache-2.0
+- want 0.3.2 — MIT
+- wasi 0.11.1+wasi-snapshot-preview1 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+- wasm-bindgen 0.2.130 — MIT OR Apache-2.0
+- wasm-bindgen-futures 0.4.80 — MIT OR Apache-2.0
+- wasm-bindgen-macro 0.2.130 — MIT OR Apache-2.0
+- wasm-bindgen-macro-support 0.2.130 — MIT OR Apache-2.0
+- wasm-bindgen-shared 0.2.130 — MIT OR Apache-2.0
+- web-sys 0.3.107 — MIT OR Apache-2.0
+- web-time 1.1.0 — MIT OR Apache-2.0
+- webpki-roots 0.26.11 — CDLA-Permissive-2.0
+- webpki-roots 1.0.12 — CDLA-Permissive-2.0
+- windows-link 0.2.1 — MIT OR Apache-2.0
+- windows-link 0.101.0 — MIT OR Apache-2.0
+- windows-sys 0.52.0 — MIT OR Apache-2.0
+- windows-sys 0.61.2 — MIT OR Apache-2.0
+- windows-sys 0.101.0 — MIT OR Apache-2.0
+- windows-targets 0.52.6 — MIT OR Apache-2.0
+- windows_aarch64_gnullvm 0.52.6 — MIT OR Apache-2.0
+- windows_aarch64_msvc 0.52.6 — MIT OR Apache-2.0
+- windows_i686_gnu 0.52.6 — MIT OR Apache-2.0
+- windows_i686_gnullvm 0.52.6 — MIT OR Apache-2.0
+- windows_i686_msvc 0.52.6 — MIT OR Apache-2.0
+- windows_x86_64_gnu 0.52.6 — MIT OR Apache-2.0
+- windows_x86_64_gnullvm 0.52.6 — MIT OR Apache-2.0
+- windows_x86_64_msvc 0.52.6 — MIT OR Apache-2.0
+- writeable 0.6.4 — Unicode-3.0
+- xattr 1.7.0 — MIT OR Apache-2.0
+- yoke 0.8.4 — Unicode-3.0
+- yoke-derive 0.8.4 — Unicode-3.0
+- zerofrom 0.1.8 — Unicode-3.0
+- zerofrom-derive 0.1.8 — Unicode-3.0
+- zeroize 1.9.1 — Apache-2.0 OR MIT
+- zeroize_derive 1.5.0 — Apache-2.0 OR MIT
+- zerotrie 0.2.5 — Unicode-3.0
+- zerovec 0.11.9 — Unicode-3.0
+- zerovec-derive 0.11.7 — Unicode-3.0
+- zip 9.5.1 — MIT
+- zlib-rs 0.6.8 — Zlib
+- zmij 1.0.23 — MIT
+- zopfli 0.8.4 — Apache-2.0
+- zstd 0.14.4 — BSD-3-Clause
+- zstd-safe 8.3.0 — BSD-3-Clause
+- zstd-sys 2.1.3+zstd.1.5.7 — BSD-3-Clause AND BSD-2-Clause
+
+## Model credits
+
+Weights download separately. Conversion indicates repackaging or format changes. Review upstream terms, especially for TinyASR where code and weights may have distinct terms. The Python runner resolves additional packages on demand under their own licenses.
+
+- moonshine-tiny-en — Moonshine AI ([MIT](https://opensource.org/license/mit)) (converted)
+- parakeet-tdt-110m-en — NVIDIA ([CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)) (converted) (c) NVIDIA, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Converted to ONNX and quantised to int8 by third parties; NVIDIA does not endorse Bulbul.
+- whisper-tiny — OpenAI ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- whisper-base — OpenAI ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- whisper-small — OpenAI ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- qwen3-asr-0.6b — Qwen team, Alibaba Cloud ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- parakeet-tdt-0.6b-v2-en — NVIDIA ([CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)) (converted) (c) NVIDIA, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Converted to ONNX and quantised to int8 by third parties; NVIDIA does not endorse Bulbul.
+- whisper-large-v3-turbo — OpenAI ([MIT](https://opensource.org/license/mit)) (converted)
+- omnilingual-asr-300m — Meta ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- qwen3-asr-0.6b-gguf — Qwen team, Alibaba Cloud ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- qwen3-asr-1.7b — Qwen team, Alibaba Cloud ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- voxtral-mini-3b — Mistral AI ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- cohere-transcribe-2-nano — Cohere Labs ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- cohere-transcribe-2 — Cohere Labs ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- whisper-small-ggml — OpenAI ([MIT](https://opensource.org/license/mit)) (converted)
+- whisper-large-v3-turbo-ggml — OpenAI ([MIT](https://opensource.org/license/mit)) (converted)
+- whisper-large-v3-ggml — OpenAI ([MIT](https://opensource.org/license/mit)) (converted)
+- hindi2hinglish-swift — Oriserve ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0))
+- kyutai-stt-1b-en-fr — Kyutai ([CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)) (c) Kyutai, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
+- paraformer-zh — Alibaba DAMO Academy ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- sense-voice — FunAudioLLM, Alibaba ([LicenseRef-FunASR-Model-1.1](https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE)) (converted) SenseVoiceSmall by FunAudioLLM (Alibaba), under the FunASR Model License.
+- funasr-nano — FunAudioLLM, Alibaba ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- fire-red-asr2 — FireRedTeam ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- fire-red-asr2-ctc — FireRedTeam ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- dolphin-base — DataoceanAI ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- canary-180m — NVIDIA ([CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)) (converted) (c) NVIDIA, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Converted to ONNX and quantised to int8 by third parties; NVIDIA does not endorse Bulbul.
+- cohere-transcribe-03 — Cohere Labs ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- medasr — Google ([LicenseRef-Health-AI-Developer-Foundations](https://developers.google.com/health-ai-developer-foundations/terms)) (converted)
+- parakeet-ctc-110m-en — NVIDIA ([CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)) (converted) (c) NVIDIA, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Converted to ONNX and quantised to int8 by third parties; NVIDIA does not endorse Bulbul.
+- zipformer-ctc-zh-small — Next-gen Kaldi ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- wenet-yue — ASLP Lab ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- telespeech-zh — China Telecom Tele-AI ([LicenseRef-TeleSpeech-Community](https://github.com/Tele-AI/TeleSpeech-ASR/blob/master/TeleSpeech%E6%A8%A1%E5%9E%8B%E7%A4%BE%E5%8C%BA%E8%AE%B8%E5%8F%AF%E5%8D%8F%E8%AE%AE.pdf)) (converted)
+- w2v-bert-gl — Proxecto Nós ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- reazonspeech-ja — Reazon Human Interaction Lab ([Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)) (converted)
+- tinyasr-ja-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-ja-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-kk-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-kk-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-ko-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-ko-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-ky-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-ky-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-lo-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-lo-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-lt-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-lt-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-lv-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-lv-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-th-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-th-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-de-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-de-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-en-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-en-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-es-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-es-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-fr-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-fr-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-it-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-it-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-pt-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-pt-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-zh-hans-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-zh-hans-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-zh-hant-int8 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- tinyasr-zh-hant-fp32 — Telegram ([Apache-2.0](https://huggingface.co/TelegramMessenger/TinyASR#license)) (converted) Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.
+- maya-transcribe — Maya Research ([Apache-2.0](https://huggingface.co/maya-research/maya-transcribe))
+- sravaani-1.5-int8 — ARTPARK-IISc ([MIT](https://huggingface.co/SumanthBolle/SraVaani-1.5-sherpa-onnx-int8)) (converted) ARTPARK-IISc via SumanthBolle
+- indicconformer-as-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-bn-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-brx-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-doi-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-gu-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-hi-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-kn-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-kok-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-ks-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-mai-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-ml-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-mni-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-mr-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-ne-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-or-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-pa-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-sa-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-sat-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-sd-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-ta-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-te-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- indicconformer-ur-int8 — AI4Bharat ([MIT](https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx)) (converted) AI4Bharat via parismitaglobalsolutions
+- whisper-tiny-vaani-hindi-q8 — ARTPARK-IISc ([Apache-2.0](https://huggingface.co/madhushripatil032003/whisper-tiny-vaani-hindi-ggml)) (converted) ARTPARK-IISc via madhushripatil032003
+- whisper-kannada-base-q8 — vasista22 ([Apache-2.0](https://huggingface.co/madhushripatil032003/whisper-kannada-base-ggml)) (converted) vasista22 via madhushripatil032003
+- whisper-small-vaani-hindi-q8 — ARTPARK-IISc ([Apache-2.0](https://huggingface.co/madhushripatil032003/whisper-small-vaani-hindi-ggml)) (converted) ARTPARK-IISc via madhushripatil032003
+- whisper-small-vaani-kannada-q8 — ARTPARK-IISc ([Apache-2.0](https://huggingface.co/madhushripatil032003/whisper-small-vaani-kannada-ggml)) (converted) ARTPARK-IISc via madhushripatil032003

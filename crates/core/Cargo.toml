@@ -34,6 +34,10 @@ minisign-verify = { version = "0.2", optional = true }
 base64 = { version = "0.22", optional = true }
 getrandom = { version = "0.4", optional = true }
 
+[[example]]
+name = "verify_distribution"
+required-features = ["download"]
+
 [dev-dependencies]
 tempfile = "3"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util", "time", "sync"] }

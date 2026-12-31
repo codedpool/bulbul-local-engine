@@ -174,6 +174,9 @@ pub struct MenuEntry {
     pub disk_bytes: u64,
     #[serde(default)]
     pub memory_mb: Option<u64>,
+    /// Rounded unpacked model size as a resident-weight estimate, excluding runtime overhead.
+    #[serde(default)]
+    pub estimated_weight_mib: Option<u64>,
     pub status: ModelStatus,
     /// Downloaded and checksum-checked by the engine.
     #[serde(default)]

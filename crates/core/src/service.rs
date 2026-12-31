@@ -348,6 +348,7 @@ impl Service {
             download_bytes: m.download_bytes,
             disk_bytes: m.disk_bytes,
             memory_mb: m.memory_mb,
+            estimated_weight_mib: Some(m.disk_bytes.div_ceil(1 << 20)),
             status,
             verified,
             partial_bytes,
@@ -619,6 +620,7 @@ fn describe_custom(c: &CustomModel) -> MenuEntry {
         download_bytes: 0,
         disk_bytes,
         memory_mb: None,
+        estimated_weight_mib: None,
         // A moved or emptied folder reads as not installed, so the app says so
         // instead of failing at dictation time.
         status: if found.is_ok() { ModelStatus::Installed } else { ModelStatus::NotInstalled },
