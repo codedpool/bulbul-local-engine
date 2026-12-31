@@ -1,0 +1,9 @@
+[package]
+name = "bulbul-engine-protocol"
+description = "Messages between the Bulbul app and the engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
