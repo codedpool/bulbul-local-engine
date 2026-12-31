@@ -16,7 +16,7 @@ jobs:
           - { os: ubuntu-26.04, platform: linux-x86_64, variant: vulkan, name: whispercpp }
           - { os: ubuntu-26.04-arm, platform: linux-aarch64, variant: vulkan, name: whispercpp }
           - { os: windows-2025, platform: windows-x86_64, variant: vulkan, arch: x64, name: whispercpp }
-          - { os: windows-2025, platform: windows-aarch64, variant: vulkan, arch: ARM64, name: whispercpp }
+          - { os: windows-11-arm, platform: windows-aarch64, variant: vulkan, arch: ARM64, name: whispercpp }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,8 @@ jobs:
             macOS) flags+=(-DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }} -DGGML_METAL=${{ matrix.variant == 'metal' && 'ON' || 'OFF' }} -DGGML_METAL_EMBED_LIBRARY=ON) ;;
             Windows) flags+=(-A ${{ matrix.arch }} -DGGML_VULKAN=ON "-DCMAKE_PREFIX_PATH=$VULKAN_SDK")
               if [[ "${{ matrix.arch }}" == ARM64 ]]; then
-                flags+=("-DVulkan_LIBRARY=$VULKAN_SDK/Lib/ARM64/vulkan-1.lib")
+                arm_lib=$(find "$(cygpath -u "$VULKAN_SDK")" -iname vulkan-1.lib | grep -i arm64 | head -1)
+                flags+=(-DGGML_NATIVE=ON "-DVulkan_LIBRARY=$(cygpath -m "$arm_lib")")
               fi ;;
             Linux) flags+=(-DGGML_VULKAN=ON) ;;
           esac
