@@ -1,9 +1,0 @@
-[package]
-name = "bulbul-engine-backend-runner"
-description = "The runner backend of the Bulbul engine"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-publish.workspace = true
-
-[dependencies]

@@ -25,6 +25,8 @@ pub mod error;
 pub mod menu;
 #[cfg(feature = "client")]
 pub mod process;
+#[cfg(feature = "client")]
+pub mod server_backend;
 #[cfg(all(feature = "client", feature = "download"))]
 pub mod service;
 #[cfg(feature = "client")]

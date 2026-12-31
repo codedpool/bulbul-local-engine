@@ -34,7 +34,37 @@ impl CustomModel {
 fn detect(backend: &str, model_type: &str, folder: &Path) -> Result<std::collections::BTreeMap<String, PathBuf>> {
     match (backend, ModelKind::parse(model_type)) {
         ("sherpa", Some(kind)) => detect_layout(kind, folder),
+        ("llamacpp", _) => detect_gguf(folder),
         _ => Err(Error::Unsupported(format!("your own {model_type} models aren't supported yet"))),
+    }
+}
+
+/// A GGUF model and its audio projector (`mmproj*.gguf`). With several models
+/// the smallest wins: it is the most compressed one.
+fn detect_gguf(folder: &Path) -> Result<std::collections::BTreeMap<String, PathBuf>> {
+    let mut models = Vec::new();
+    let mut projectors = Vec::new();
+    for item in fs::read_dir(folder).map_err(|e| Error::io(folder, e))? {
+        let item = item.map_err(|e| Error::io(folder, e))?;
+        let name = item.file_name().to_string_lossy().to_lowercase();
+        if !name.ends_with(".gguf") {
+            continue;
+        }
+        let size = item.metadata().map_err(|e| Error::io(folder, e))?.len();
+        let found = (size, item.path());
+        if name.contains("mmproj") {
+            projectors.push(found);
+        } else {
+            models.push(found);
+        }
+    }
+    models.sort();
+    projectors.sort();
+    match (models.into_iter().next(), projectors.into_iter().next()) {
+        (Some((_, model)), Some((_, mmproj))) => {
+            Ok([("model".to_string(), model), ("mmproj".to_string(), mmproj)].into())
+        }
+        _ => Err(Error::Unsupported("that folder needs a model .gguf and an mmproj .gguf".into())),
     }
 }
 

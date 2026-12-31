@@ -24,6 +24,7 @@ use crate::download::{CancelToken, Installer, ProgressFn};
 use crate::engine::worker_file_name;
 use crate::error::{Error, Result};
 use crate::menu::{Menu, ModelEntry, ModelKind};
+use crate::server_backend::{LlamaBackend, LlamaPrograms};
 use crate::session::{Session, SessionConfig};
 use crate::store::{Status, Store};
 use crate::transcriber::{Audio, Transcript};
@@ -34,7 +35,12 @@ const DEFAULT_CHUNK_SECONDS: f32 = 30.0;
 
 /// Starts backends. A program placed beside the engine wins over a downloaded
 /// one, which is how development builds and bundled installs work.
+const LLAMA: &str = "llamacpp";
+/// Which builds of llama.cpp use the graphics card.
+const GPU_VARIANTS: [&str; 2] = ["vulkan", "metal"];
+
 struct Programs {
+    cache: PathBuf,
     components: RwLock<Arc<Components>>,
     store: ComponentStore,
     beside: Option<PathBuf>,
@@ -49,6 +55,25 @@ impl Programs {
         self.components().find("sherpa", "cpu").and_then(|c| self.store.program(c))
     }
 
+    fn installed(&self, name: &str, variant: &str) -> Option<PathBuf> {
+        self.components().find(name, variant).and_then(|c| self.store.program(c))
+    }
+
+    /// The downloads llama.cpp needs here: the graphics build and the CPU one
+    /// to fall back to, whichever exist.
+    fn llama_variants(&self) -> Vec<&'static str> {
+        let components = self.components();
+        ["cpu"].into_iter().chain(GPU_VARIANTS).filter(|v| components.find(LLAMA, v).is_some()).collect()
+    }
+
+    fn llama(&self) -> LlamaPrograms {
+        LlamaPrograms {
+            cpu: self.installed(LLAMA, "cpu"),
+            gpu: GPU_VARIANTS.iter().find_map(|v| self.installed(LLAMA, v)),
+            cache: self.cache.join(LLAMA),
+        }
+    }
+
     fn components(&self) -> Arc<Components> {
         self.components.read().unwrap_or_else(|e| e.into_inner()).clone()
     }
@@ -60,6 +85,8 @@ impl Backends for Registry {
     fn supports(&self, backend: &str, model_type: &str) -> bool {
         match backend {
             "sherpa" => ModelKind::parse(model_type).is_some(),
+            // The server reads the model type from the file itself.
+            LLAMA => !self.0.llama_variants().is_empty(),
             _ => false,
         }
     }
@@ -72,6 +99,7 @@ impl Backends for Registry {
                 })?;
                 Ok(Box::new(WorkerBackend::new(program)))
             }
+            LLAMA => Ok(Box::new(LlamaBackend::new(self.0.llama())?)),
             other => Err(Error::Unsupported(format!("this engine has no {other} backend"))),
         }
     }
@@ -102,6 +130,7 @@ impl Service {
         std::fs::create_dir_all(data_dir).map_err(|e| Error::io(data_dir, e))?;
         let cache = data_dir.join("cache");
         let programs = Arc::new(Programs {
+            cache: cache.clone(),
             components: RwLock::new(Arc::new(newest(&cache, Components::bundled()?))),
             store: ComponentStore::new(data_dir.join("backends")),
             beside,
@@ -221,11 +250,18 @@ impl Service {
         if backend == "sherpa" && self.programs.sherpa().is_some() {
             return Ok(());
         }
+        let variants = match backend {
+            LLAMA => self.programs.llama_variants(),
+            _ => vec!["cpu"],
+        };
         let components = self.programs.components();
-        let component = components.find(backend, "cpu").ok_or_else(|| {
-            Error::Unsupported(format!("there is no {backend} backend for this computer yet"))
-        })?;
-        self.programs.store.install(&self.installer, component, cancel, on_progress).await?;
+        let wanted: Vec<_> = variants.iter().filter_map(|v| components.find(backend, v)).collect();
+        if wanted.is_empty() {
+            return Err(Error::Unsupported(format!("there is no {backend} backend for this computer yet")));
+        }
+        for component in wanted {
+            self.programs.store.install(&self.installer, component, cancel, on_progress.clone()).await?;
+        }
         Ok(())
     }
 
