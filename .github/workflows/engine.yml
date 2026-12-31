@@ -211,3 +211,4 @@ jobs:
           gh release upload engine LICENSE THIRD_PARTY_NOTICES.md THIRD_PARTY_LICENSES.txt --clobber
           gh release upload catalog catalog/* --clobber
           gh release upload engine engine/engine-manifest.json engine/engine-manifest.json.sig --clobber
+          gh release edit engine --notes-file RELEASE.md

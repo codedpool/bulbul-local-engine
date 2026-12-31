@@ -1,6 +1,6 @@
 # Bulbul Engine audit and build record
 
-**0.3.0** See the [current integration guide](INTEGRATION.md) for signed updates, rollback, memory controls and packaging. The records below describe previous versions.
+**0.3.1** The [release workflow](https://github.com/codedpool/bulbul-local-engine/actions/runs/53007623313) passed 25 jobs. Verified the signed protocol 2 manifest, 94-model menu, 37-component catalog, runner and Android bundle. Compared GitHub asset sizes and SHA-256 digests against signed desktop metadata and checked the Android ZIP contents. Live dictation uses rolling previews. Inference speed, accuracy, recovery and memory remain unmeasured. See the [current integration guide](INTEGRATION.md) for signed updates, rollback, memory controls and packaging. The records below describe previous versions.
 
 **0.2.0 update.** The [six desktop builds](https://github.com/codedpool/bulbul-local-engine/actions/runs/52991253341) and [Android arm64 bundle](android/README.md) passed. All six extracted engine binaries contain all 66 menu IDs. Their workers contain the pinned sherpa revision. Android packages five native libraries with 16 KB ELF alignment. No dictation, runtime memory or device tests were performed. The earlier build record below predates TinyASR and Android packaging.
 
