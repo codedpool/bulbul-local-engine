@@ -446,6 +446,84 @@
         "model": "cohere-transcribe-2.0-Q8_0.gguf",
         "mmproj": "mmproj-cohere-transcribe-2.0-Q8_0.gguf"
       }
+    },
+    {
+      "id": "whisper-small-ggml",
+      "name": "Whisper small (whisper.cpp)",
+      "claims": "Multilingual Whisper, a balance of size and accuracy.",
+      "backend": "whispercpp",
+      "type": "whisper",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "MIT",
+        "author": "OpenAI",
+        "url": "https://opensource.org/license/mit",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "ggerganov/whisper.cpp",
+        "files": [
+          "ggml-small-q5_1.bin"
+        ]
+      },
+      "layout": {
+        "model": "ggml-small-q5_1.bin"
+      }
+    },
+    {
+      "id": "whisper-large-v3-turbo-ggml",
+      "name": "Whisper large-v3 turbo (whisper.cpp)",
+      "claims": "OpenAI's faster large model, close to large-v3 accuracy across many languages.",
+      "backend": "whispercpp",
+      "type": "whisper",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "MIT",
+        "author": "OpenAI",
+        "url": "https://opensource.org/license/mit",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "ggerganov/whisper.cpp",
+        "files": [
+          "ggml-large-v3-turbo-q5_0.bin"
+        ]
+      },
+      "layout": {
+        "model": "ggml-large-v3-turbo-q5_0.bin"
+      }
+    },
+    {
+      "id": "whisper-large-v3-ggml",
+      "name": "Whisper large-v3 (whisper.cpp)",
+      "claims": "OpenAI's most accurate Whisper model.",
+      "backend": "whispercpp",
+      "type": "whisper",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "MIT",
+        "author": "OpenAI",
+        "url": "https://opensource.org/license/mit",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "ggerganov/whisper.cpp",
+        "files": [
+          "ggml-large-v3-q5_0.bin"
+        ]
+      },
+      "layout": {
+        "model": "ggml-large-v3-q5_0.bin"
+      }
     }
   ]
 }

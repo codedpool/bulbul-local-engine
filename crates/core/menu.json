@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 2,
+  "version": 3,
   "generated": "2026-12-31",
   "models": [
     {
@@ -689,6 +689,105 @@
       },
       "download_bytes": 2266061120,
       "disk_bytes": 2266061120
+    },
+    {
+      "id": "whisper-small-ggml",
+      "name": "Whisper small (whisper.cpp)",
+      "claims": "Multilingual Whisper, a balance of size and accuracy.",
+      "backend": "whispercpp",
+      "type": "whisper",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "MIT",
+        "author": "OpenAI",
+        "url": "https://opensource.org/license/mit",
+        "attribution": null,
+        "converted": true
+      },
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1",
+        "files": [
+          {
+            "path": "ggml-small-q5_1.bin",
+            "size": 190085487,
+            "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ggml-small-q5_1.bin"
+      },
+      "download_bytes": 190085487,
+      "disk_bytes": 190085487
+    },
+    {
+      "id": "whisper-large-v3-turbo-ggml",
+      "name": "Whisper large-v3 turbo (whisper.cpp)",
+      "claims": "OpenAI's faster large model, close to large-v3 accuracy across many languages.",
+      "backend": "whispercpp",
+      "type": "whisper",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "MIT",
+        "author": "OpenAI",
+        "url": "https://opensource.org/license/mit",
+        "attribution": null,
+        "converted": true
+      },
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1",
+        "files": [
+          {
+            "path": "ggml-large-v3-turbo-q5_0.bin",
+            "size": 574041195,
+            "sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ggml-large-v3-turbo-q5_0.bin"
+      },
+      "download_bytes": 574041195,
+      "disk_bytes": 574041195
+    },
+    {
+      "id": "whisper-large-v3-ggml",
+      "name": "Whisper large-v3 (whisper.cpp)",
+      "claims": "OpenAI's most accurate Whisper model.",
+      "backend": "whispercpp",
+      "type": "whisper",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "MIT",
+        "author": "OpenAI",
+        "url": "https://opensource.org/license/mit",
+        "attribution": null,
+        "converted": true
+      },
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1",
+        "files": [
+          {
+            "path": "ggml-large-v3-q5_0.bin",
+            "size": 1081140203,
+            "sha256": "d75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ggml-large-v3-q5_0.bin"
+      },
+      "download_bytes": 1081140203,
+      "disk_bytes": 1081140203
     }
   ]
 }

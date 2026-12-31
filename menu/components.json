@@ -6,15 +6,79 @@
       "tag": "b13368",
       "program": "llama-server",
       "builds": [
-        { "platform": "windows-x86_64", "variant": "cpu", "file": "llama-b13368-bin-win-cpu-x64.zip" },
-        { "platform": "windows-x86_64", "variant": "vulkan", "file": "llama-b13368-bin-win-vulkan-x64.zip" },
-        { "platform": "windows-aarch64", "variant": "cpu", "file": "llama-b13368-bin-win-cpu-arm64.zip" },
-        { "platform": "windows-aarch64", "variant": "vulkan", "file": "llama-b13368-bin-win-vulkan-arm64.zip" },
-        { "platform": "macos-aarch64", "variant": "metal", "file": "llama-b13368-bin-macos-arm64.tar.gz" },
-        { "platform": "linux-x86_64", "variant": "cpu", "file": "llama-b13368-bin-ubuntu-x64.tar.gz" },
-        { "platform": "linux-x86_64", "variant": "vulkan", "file": "llama-b13368-bin-ubuntu-vulkan-x64.tar.gz" },
-        { "platform": "linux-aarch64", "variant": "cpu", "file": "llama-b13368-bin-ubuntu-arm64.tar.gz" },
-        { "platform": "linux-aarch64", "variant": "vulkan", "file": "llama-b13368-bin-ubuntu-vulkan-arm64.tar.gz" }
+        {
+          "platform": "windows-x86_64",
+          "variant": "cpu",
+          "file": "llama-b13368-bin-win-cpu-x64.zip"
+        },
+        {
+          "platform": "windows-x86_64",
+          "variant": "vulkan",
+          "file": "llama-b13368-bin-win-vulkan-x64.zip"
+        },
+        {
+          "platform": "windows-aarch64",
+          "variant": "cpu",
+          "file": "llama-b13368-bin-win-cpu-arm64.zip"
+        },
+        {
+          "platform": "windows-aarch64",
+          "variant": "vulkan",
+          "file": "llama-b13368-bin-win-vulkan-arm64.zip"
+        },
+        {
+          "platform": "macos-aarch64",
+          "variant": "metal",
+          "file": "llama-b13368-bin-macos-arm64.tar.gz"
+        },
+        {
+          "platform": "linux-x86_64",
+          "variant": "cpu",
+          "file": "llama-b13368-bin-ubuntu-x64.tar.gz"
+        },
+        {
+          "platform": "linux-x86_64",
+          "variant": "vulkan",
+          "file": "llama-b13368-bin-ubuntu-vulkan-x64.tar.gz"
+        },
+        {
+          "platform": "linux-aarch64",
+          "variant": "cpu",
+          "file": "llama-b13368-bin-ubuntu-arm64.tar.gz"
+        },
+        {
+          "platform": "linux-aarch64",
+          "variant": "vulkan",
+          "file": "llama-b13368-bin-ubuntu-vulkan-arm64.tar.gz"
+        }
+      ]
+    },
+    {
+      "name": "whispercpp",
+      "github": "ggml-org/whisper.cpp",
+      "tag": "b5907",
+      "program": "whisper-server",
+      "builds": [
+        {
+          "platform": "windows-x86_64",
+          "variant": "cpu",
+          "file": "whisper-bin-x64.zip"
+        },
+        {
+          "platform": "windows-aarch64",
+          "variant": "cpu",
+          "file": "whisper-bin-win-cpu-arm64.zip"
+        },
+        {
+          "platform": "linux-x86_64",
+          "variant": "cpu",
+          "file": "whisper-bin-ubuntu-x64.tar.gz"
+        },
+        {
+          "platform": "linux-aarch64",
+          "variant": "cpu",
+          "file": "whisper-bin-ubuntu-arm64.tar.gz"
+        }
       ]
     }
   ]

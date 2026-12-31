@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (c) 2026 Romanch Roshan Singh
 
-//! A backend that is a local HTTP server with an OpenAI-style
-//! `/v1/audio/transcriptions` endpoint: llama.cpp's `llama-server`.
+//! Backends that are local HTTP servers: llama.cpp's `llama-server` and
+//! whisper.cpp's `whisper-server`.
 //!
-//! The server listens on 127.0.0.1 only, on a free port, behind a random key
-//! made for that one run.
+//! A server listens on 127.0.0.1 only, on a free port, behind a random secret
+//! made for that one run: an API key for llama.cpp; for whisper.cpp, which has
+//! none, a secret prefix on every path it serves.
 //!
-//! Flags and endpoints as of llama.cpp b13368:
+//! Flags and endpoints as of the pinned builds:
 //! https://github.com/ggml-org/llama.cpp/blob/b13368/tools/server/README.md
+//! https://github.com/ggml-org/whisper.cpp/blob/b5907/examples/server/server.cpp
 
 use std::ffi::OsString;
 use std::net::TcpListener;
@@ -28,8 +30,23 @@ const HEALTH_POLL: Duration = Duration::from_millis(200);
 /// limit the server sizes itself for the model's longest conversation.
 const CONTEXT_TOKENS: &str = "8192";
 
-/// The programs for llama.cpp on this computer.
-pub struct LlamaPrograms {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Server {
+    Llama,
+    Whisper,
+}
+
+impl Server {
+    fn name(self) -> &'static str {
+        match self {
+            Server::Llama => "llama.cpp",
+            Server::Whisper => "whisper.cpp",
+        }
+    }
+}
+
+/// The builds of one server on this computer.
+pub struct ServerPrograms {
     /// A CPU-only build.
     pub cpu: Option<PathBuf>,
     /// A Vulkan or Metal build.
@@ -41,34 +58,42 @@ pub struct LlamaPrograms {
 struct Running {
     child: Child,
     tail: Tail,
+    /// Everything before the endpoint's own path.
     url: String,
     key: String,
 }
 
-pub struct LlamaBackend {
-    programs: LlamaPrograms,
+pub struct ServerBackend {
+    server: Server,
+    programs: ServerPrograms,
     client: reqwest::Client,
     running: Option<Running>,
 }
 
-impl LlamaBackend {
-    pub fn new(programs: LlamaPrograms) -> Result<Self> {
+impl ServerBackend {
+    pub fn new(server: Server, programs: ServerPrograms) -> Result<Self> {
         let client = reqwest::Client::builder()
             // A proxy setting must never send a loopback request elsewhere.
             .no_proxy()
             .connect_timeout(Duration::from_secs(5))
             .build()
             .map_err(|e| Error::Engine(format!("couldn't set up the local connection: {e}")))?;
-        Ok(LlamaBackend { programs, client, running: None })
+        Ok(ServerBackend { server, programs, client, running: None })
     }
 
     /// The program and arguments for this hardware.
-    fn command_line(&self, model: &InstalledModel, hw: Hardware, port: u16) -> Result<(PathBuf, Vec<OsString>)> {
+    fn command_line(
+        &self,
+        model: &InstalledModel,
+        hw: Hardware,
+        port: u16,
+        key: &str,
+    ) -> Result<(PathBuf, Vec<OsString>)> {
         let chosen = match hw {
             Hardware::Gpu => self.programs.gpu.as_ref(),
             Hardware::Cpu => self.programs.cpu.as_ref().or(self.programs.gpu.as_ref()),
         };
-        let program = chosen.ok_or_else(|| Error::Unsupported("llama.cpp isn't installed".into()))?.clone();
+        let program = chosen.ok_or_else(|| Error::Unsupported(format!("{} isn't installed", self.server.name())))?.clone();
 
         let mut args: Vec<OsString> = Vec::new();
         let mut push = |a: &str, v: OsString| {
@@ -76,39 +101,56 @@ impl LlamaBackend {
             args.push(v);
         };
         push("-m", model.path("model")?.into());
-        push("--mmproj", model.path("mmproj")?.into());
         push("--host", "127.0.0.1".into());
         push("--port", port.to_string().into());
-        push("-c", CONTEXT_TOKENS.into());
-        push("-np", "1".into());
         if let Some(n) = model.num_threads {
             push("-t", n.to_string().into());
         }
-        if hw == Hardware::Cpu {
-            push("--device", "none".into());
-            args.push("--no-mmproj-offload".into());
+        match self.server {
+            Server::Llama => {
+                push("--mmproj", model.path("mmproj")?.into());
+                push("-c", CONTEXT_TOKENS.into());
+                push("-np", "1".into());
+                if hw == Hardware::Cpu {
+                    push("--device", "none".into());
+                    args.push("--no-mmproj-offload".into());
+                }
+                args.push("--offline".into());
+                args.push("--no-ui".into());
+            }
+            Server::Whisper => {
+                push("--request-path", format!("/{key}").into());
+                if hw == Hardware::Cpu {
+                    args.push("--no-gpu".into());
+                }
+                args.push("--no-timestamps".into());
+            }
         }
-        args.push("--offline".into());
-        args.push("--no-ui".into());
         Ok((program, args))
     }
 
     async fn start(&self, model: &InstalledModel, hw: Hardware) -> Result<Running> {
         let port = free_port()?;
         let key = random_key()?;
-        let (program, args) = self.command_line(model, hw, port)?;
+        let (program, args) = self.command_line(model, hw, port, &key)?;
 
         let mut cmd = process::command(&program);
         cmd.args(args).stdin(Stdio::null()).stdout(Stdio::null());
-        // In the environment, not on the command line, where any user could read it.
-        cmd.env("LLAMA_API_KEY", &key).env("LLAMA_CACHE", &self.programs.cache);
+        if self.server == Server::Llama {
+            // In the environment, not on the command line, where any user could read it.
+            cmd.env("LLAMA_API_KEY", &key).env("LLAMA_CACHE", &self.programs.cache);
+        }
         if cfg!(unix) {
             if let Some(dir) = program.parent() {
                 cmd.env("LD_LIBRARY_PATH", dir);
             }
         }
         let (child, tail) = process::spawn(cmd, &program)?;
-        Ok(Running { child, tail, url: format!("http://127.0.0.1:{port}"), key })
+        let mut url = format!("http://127.0.0.1:{port}");
+        if self.server == Server::Whisper {
+            url = format!("{url}/{key}");
+        }
+        Ok(Running { child, tail, url, key })
     }
 
     /// Waits for the model to finish loading. The caller bounds the time.
@@ -116,7 +158,7 @@ impl LlamaBackend {
         let health = format!("{}/health", running.url);
         loop {
             if let Ok(Some(status)) = running.child.try_wait() {
-                let gone = Error::WorkerGone(format!("llama.cpp exited while loading ({status})"));
+                let gone = Error::WorkerGone(format!("{} exited while loading ({status})", self.server.name()));
                 return Err(running.tail.annotate(gone));
             }
             // Refused while starting, 503 while loading.
@@ -134,12 +176,23 @@ impl LlamaBackend {
             .mime_str("audio/wav")
             .map_err(|e| Error::Engine(e.to_string()))?;
         let mut form = reqwest::multipart::Form::new().part("file", file).text("temperature", "0");
-        if let Some(l) = language {
-            form = form.text("language", l.to_string());
-        }
+        let endpoint = match self.server {
+            Server::Llama => {
+                if let Some(l) = language {
+                    form = form.text("language", l.to_string());
+                }
+                "v1/audio/transcriptions"
+            }
+            Server::Whisper => {
+                // Without a language it assumes English.
+                form = form.text("language", language.unwrap_or("auto").to_string()).text("response_format", "json");
+                "inference"
+            }
+        };
+        let name = self.server.name();
         let response = self
             .client
-            .post(format!("{}/v1/audio/transcriptions", running.url))
+            .post(format!("{}/{endpoint}", running.url))
             .bearer_auth(&running.key)
             .multipart(form)
             .send()
@@ -150,19 +203,19 @@ impl LlamaBackend {
         if !status.is_success() {
             let message = String::from_utf8_lossy(&body);
             return Err(Error::Engine(format!(
-                "llama.cpp answered {}: {}",
+                "{name} answered {}: {}",
                 status.as_u16(),
                 message.chars().take(300).collect::<String>()
             )));
         }
         let reply: serde_json::Value =
-            serde_json::from_slice(&body).map_err(|e| Error::Engine(format!("llama.cpp sent an unreadable reply: {e}")))?;
-        let text = reply["text"].as_str().ok_or_else(|| Error::Engine("llama.cpp sent no text".into()))?;
+            serde_json::from_slice(&body).map_err(|e| Error::Engine(format!("{name} sent an unreadable reply: {e}")))?;
+        let text = reply["text"].as_str().ok_or_else(|| Error::Engine(format!("{name} sent no text")))?;
         Ok(Transcript { text: strip_wrapping(text), language: language.map(str::to_string) })
     }
 }
 
-impl Backend for LlamaBackend {
+impl Backend for ServerBackend {
     fn load<'a>(&'a mut self, model: &'a InstalledModel, hw: Hardware) -> BoxFuture<'a, Result<()>> {
         Box::pin(async move {
             self.running = None;

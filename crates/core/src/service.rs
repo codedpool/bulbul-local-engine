@@ -24,7 +24,7 @@ use crate::download::{CancelToken, Installer, ProgressFn};
 use crate::engine::worker_file_name;
 use crate::error::{Error, Result};
 use crate::menu::{Menu, ModelEntry, ModelKind};
-use crate::server_backend::{LlamaBackend, LlamaPrograms};
+use crate::server_backend::{Server, ServerBackend, ServerPrograms};
 use crate::session::{Session, SessionConfig};
 use crate::store::{Status, Store};
 use crate::transcriber::{Audio, Transcript};
@@ -36,7 +36,8 @@ const DEFAULT_CHUNK_SECONDS: f32 = 30.0;
 /// Starts backends. A program placed beside the engine wins over a downloaded
 /// one, which is how development builds and bundled installs work.
 const LLAMA: &str = "llamacpp";
-/// Which builds of llama.cpp use the graphics card.
+const WHISPER: &str = "whispercpp";
+/// Which builds use the graphics card.
 const GPU_VARIANTS: [&str; 2] = ["vulkan", "metal"];
 
 struct Programs {
@@ -59,18 +60,18 @@ impl Programs {
         self.components().find(name, variant).and_then(|c| self.store.program(c))
     }
 
-    /// The downloads llama.cpp needs here: the graphics build and the CPU one
-    /// to fall back to, whichever exist.
-    fn llama_variants(&self) -> Vec<&'static str> {
+    /// The downloads a server backend needs here: the graphics build and the
+    /// CPU one to fall back to, whichever exist.
+    fn variants(&self, name: &str) -> Vec<&'static str> {
         let components = self.components();
-        ["cpu"].into_iter().chain(GPU_VARIANTS).filter(|v| components.find(LLAMA, v).is_some()).collect()
+        ["cpu"].into_iter().chain(GPU_VARIANTS).filter(|v| components.find(name, v).is_some()).collect()
     }
 
-    fn llama(&self) -> LlamaPrograms {
-        LlamaPrograms {
-            cpu: self.installed(LLAMA, "cpu"),
-            gpu: GPU_VARIANTS.iter().find_map(|v| self.installed(LLAMA, v)),
-            cache: self.cache.join(LLAMA),
+    fn server(&self, name: &str) -> ServerPrograms {
+        ServerPrograms {
+            cpu: self.installed(name, "cpu"),
+            gpu: GPU_VARIANTS.iter().find_map(|v| self.installed(name, v)),
+            cache: self.cache.join(name),
         }
     }
 
@@ -85,8 +86,8 @@ impl Backends for Registry {
     fn supports(&self, backend: &str, model_type: &str) -> bool {
         match backend {
             "sherpa" => ModelKind::parse(model_type).is_some(),
-            // The server reads the model type from the file itself.
-            LLAMA => !self.0.llama_variants().is_empty(),
+            // The servers read the model type from the file itself.
+            LLAMA | WHISPER => !self.0.variants(backend).is_empty(),
             _ => false,
         }
     }
@@ -99,7 +100,8 @@ impl Backends for Registry {
                 })?;
                 Ok(Box::new(WorkerBackend::new(program)))
             }
-            LLAMA => Ok(Box::new(LlamaBackend::new(self.0.llama())?)),
+            LLAMA => Ok(Box::new(ServerBackend::new(Server::Llama, self.0.server(LLAMA))?)),
+            WHISPER => Ok(Box::new(ServerBackend::new(Server::Whisper, self.0.server(WHISPER))?)),
             other => Err(Error::Unsupported(format!("this engine has no {other} backend"))),
         }
     }
@@ -251,8 +253,8 @@ impl Service {
             return Ok(());
         }
         let variants = match backend {
-            LLAMA => self.programs.llama_variants(),
-            _ => vec!["cpu"],
+            "sherpa" => vec!["cpu"],
+            _ => self.programs.variants(backend),
         };
         let components = self.programs.components();
         let wanted: Vec<_> = variants.iter().filter_map(|v| components.find(backend, v)).collect();

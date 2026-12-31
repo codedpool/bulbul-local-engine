@@ -35,7 +35,25 @@ fn detect(backend: &str, model_type: &str, folder: &Path) -> Result<std::collect
     match (backend, ModelKind::parse(model_type)) {
         ("sherpa", Some(kind)) => detect_layout(kind, folder),
         ("llamacpp", _) => detect_gguf(folder),
+        ("whispercpp", _) => detect_ggml(folder),
         _ => Err(Error::Unsupported(format!("your own {model_type} models aren't supported yet"))),
+    }
+}
+
+/// whisper.cpp models are one `ggml-*.bin` file.
+fn detect_ggml(folder: &Path) -> Result<std::collections::BTreeMap<String, PathBuf>> {
+    let mut models = Vec::new();
+    for item in fs::read_dir(folder).map_err(|e| Error::io(folder, e))? {
+        let item = item.map_err(|e| Error::io(folder, e))?;
+        let name = item.file_name().to_string_lossy().to_lowercase();
+        if name.starts_with("ggml-") && name.ends_with(".bin") && !name.contains("silero") {
+            models.push(item.path());
+        }
+    }
+    models.sort();
+    match models.into_iter().next() {
+        Some(model) => Ok([("model".to_string(), model)].into()),
+        None => Err(Error::Unsupported("that folder needs a ggml-*.bin model".into())),
     }
 }
 

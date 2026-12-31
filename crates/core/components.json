@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 2,
+  "version": 3,
   "components": [
     {
       "name": "llamacpp",
@@ -100,6 +100,50 @@
       "sha256": "fc115b1915440b027e787cbeb323afca71c79f461ac3e264f0df744b0c4f31be",
       "format": "tar_gz",
       "program": "llama-b13368/llama-server"
+    },
+    {
+      "name": "whispercpp",
+      "version": "b5907",
+      "platform": "windows-x86_64",
+      "variant": "cpu",
+      "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip",
+      "size": 9168428,
+      "sha256": "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b",
+      "format": "zip",
+      "program": "Release/whisper-server.exe"
+    },
+    {
+      "name": "whispercpp",
+      "version": "b5907",
+      "platform": "windows-aarch64",
+      "variant": "cpu",
+      "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-win-cpu-arm64.zip",
+      "size": 4379517,
+      "sha256": "4e522946827dcbc517d3cd7ee8d6cfe760e8143076924ac8513622694aa3ccfd",
+      "format": "zip",
+      "program": "Release/whisper-server.exe"
+    },
+    {
+      "name": "whispercpp",
+      "version": "b5907",
+      "platform": "linux-x86_64",
+      "variant": "cpu",
+      "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-ubuntu-x64.tar.gz",
+      "size": 10413708,
+      "sha256": "a6199027fe5b4239c84171d2bca4c0ff44ec86a515494d5a39b237b212d429bd",
+      "format": "tar_gz",
+      "program": "whisper-bin-ubuntu-x64/whisper-server"
+    },
+    {
+      "name": "whispercpp",
+      "version": "b5907",
+      "platform": "linux-aarch64",
+      "variant": "cpu",
+      "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-ubuntu-arm64.tar.gz",
+      "size": 4623550,
+      "sha256": "da2e86ac058e1db0281167355428665b82c0d92e4506d186a3894bec55ceefef",
+      "format": "tar_gz",
+      "program": "whisper-bin-ubuntu-arm64/whisper-server"
     }
   ]
 }
