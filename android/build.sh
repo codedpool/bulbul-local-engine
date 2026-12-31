@@ -20,7 +20,7 @@ if [[ "$backend" == sherpa ]]; then
     -DSHERPA_ONNX_ENABLE_BINARY=OFF -DSHERPA_ONNX_ENABLE_PORTAUDIO=OFF \
     -DSHERPA_ONNX_LINK_LIBSTDCPP_STATICALLY=OFF -DCMAKE_INSTALL_PREFIX="$PWD/target/install"
   cmake --build target/native --target install --parallel 3
-  cp -L target/install/lib/*.so "$libs/"
+  cp -L target/install/lib/{libonnxruntime,libsherpa-onnx-c-api,libsherpa-onnx-jni}.so "$libs/"
 else
   cmake -S android "${args[@]}" -DBACKEND="$backend"
   cmake --build target/native --target bulbul --parallel 3

@@ -25,7 +25,10 @@ alignments = [int(row.split()[-1], 0) for row in sys.stdin if row.strip().starts
 print("LOAD segment alignments", alignments)
 sys.exit(0 if alignments and min(alignments) >= 16384 else 1)'
   for needed in $("$bin/llvm-readelf" -d "$lib" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p'); do
-    test -f "$libs/$needed" || test -f "$bin/../sysroot/usr/lib/aarch64-linux-android/26/$needed"
+    if [[ ! -f "$libs/$needed" && ! -f "$bin/../sysroot/usr/lib/aarch64-linux-android/26/$needed" ]]; then
+      echo "$lib requires missing $needed" >&2
+      exit 1
+    fi
   done
 done
 "$bin/llvm-nm" -D --defined-only "$libs/libbulbul-llama.so" > ../llama.exports
