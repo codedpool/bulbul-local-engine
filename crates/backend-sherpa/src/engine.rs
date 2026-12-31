@@ -7,21 +7,32 @@ use bulbul_engine_core::{
     Audio, Error, LoadSpec, ModelKind, Result, TranscribeOptions, Transcriber, Transcript,
 };
 use sherpa_onnx::{
-    OfflineModelConfig, OfflineMoonshineModelConfig, OfflineNemoEncDecCtcModelConfig,
-    OfflineOmnilingualAsrCtcModelConfig, OfflineQwen3ASRModelConfig, OfflineRecognizer,
-    OfflineRecognizerConfig, OfflineTransducerModelConfig, OfflineWhisperModelConfig,
+    OfflineCanaryModelConfig, OfflineCohereTranscribeModelConfig, OfflineDolphinModelConfig,
+    OfflineFireRedAsrCtcModelConfig, OfflineFireRedAsrModelConfig, OfflineFunASRNanoModelConfig,
+    OfflineMedAsrCtcModelConfig, OfflineModelConfig, OfflineMoonshineModelConfig,
+    OfflineNemoEncDecCtcModelConfig, OfflineOmnilingualAsrCtcModelConfig,
+    OfflineParaformerModelConfig, OfflineQwen3ASRModelConfig, OfflineRecognizer,
+    OfflineRecognizerConfig, OfflineSenseVoiceModelConfig, OfflineTdnnModelConfig,
+    OfflineTransducerModelConfig, OfflineW2vBertCtcModelConfig, OfflineWenetCtcModelConfig,
+    OfflineWhisperModelConfig, OfflineZipformerCtcModelConfig,
 };
 
 pub struct SherpaTranscriber {
     recognizer: Option<OfflineRecognizer>,
     spec: Option<LoadSpec>,
-    /// The language the current Whisper recognizer was built for.
-    whisper_language: Option<String>,
+    /// The language the current SenseVoice recognizer was built for.
+    built_language: Option<String>,
 }
+
+/// What SenseVoice can be told to expect; anything else means "detect it".
+const SENSE_VOICE_LANGUAGES: &[&str] = &["zh", "en", "ja", "ko", "yue"];
+/// What Cohere Transcribe understands. It has no detection of its own.
+const COHERE_LANGUAGES: &[&str] =
+    &["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"];
 
 impl SherpaTranscriber {
     pub fn new() -> Self {
-        SherpaTranscriber { recognizer: None, spec: None, whisper_language: None }
+        SherpaTranscriber { recognizer: None, spec: None, built_language: None }
     }
 
     fn build(spec: &LoadSpec, language: Option<&str>) -> Result<OfflineRecognizer> {
@@ -42,7 +53,7 @@ impl Transcriber for SherpaTranscriber {
         let recognizer = Self::build(spec, None)?;
         self.recognizer = Some(recognizer);
         self.spec = Some(spec.clone());
-        self.whisper_language = None;
+        self.built_language = None;
         Ok(())
     }
 
@@ -52,18 +63,39 @@ impl Transcriber for SherpaTranscriber {
 
     fn transcribe(&mut self, audio: &Audio, opts: &TranscribeOptions) -> Result<Transcript> {
         let spec = self.spec.clone().ok_or(Error::NotLoaded)?;
+        let language = opts.language.as_deref();
 
-        // Whisper takes its language when it's built, so a change of language
-        // means rebuilding (about half a second, and only when it changes).
-        if spec.kind == ModelKind::Whisper && opts.language != self.whisper_language {
-            let rebuilt = Self::build(&spec, opts.language.as_deref())?;
-            self.recognizer = Some(rebuilt);
-            self.whisper_language = opts.language.clone();
+        // SenseVoice takes its language when it's built, so a change of
+        // language means rebuilding.
+        if spec.kind == ModelKind::SenseVoice && opts.language != self.built_language {
+            self.recognizer = None;
+            self.recognizer = Some(Self::build(&spec, language)?);
+            self.built_language = opts.language.clone();
         }
         let recognizer = self.recognizer.as_ref().ok_or(Error::NotLoaded)?;
 
         // The engine has already cut long recordings to the model's limit.
         let stream = recognizer.create_stream();
+        match spec.kind {
+            // An empty string asks Whisper to detect the language.
+            ModelKind::Whisper => stream.set_option("language", language.unwrap_or("")),
+            ModelKind::CohereTranscribe => {
+                // Without a language it returns nothing, so English stands in.
+                let language = language.unwrap_or("en");
+                if !COHERE_LANGUAGES.contains(&language) {
+                    return Err(Error::Unsupported(format!("this model doesn't understand \"{language}\"")));
+                }
+                stream.set_option("language", language);
+            }
+            // Same language in and out: transcribe, don't translate.
+            ModelKind::Canary => {
+                if let Some(language) = language {
+                    stream.set_option("src_lang", language);
+                    stream.set_option("tgt_lang", language);
+                }
+            }
+            _ => {}
+        }
         stream.accept_waveform(audio.sample_rate as i32, &audio.samples);
         recognizer.decode(&stream);
         let text = stream.get_result().map(|r| r.text.trim().to_string()).unwrap_or_default();
@@ -73,7 +105,7 @@ impl Transcriber for SherpaTranscriber {
     fn unload(&mut self) {
         self.recognizer = None;
         self.spec = None;
-        self.whisper_language = None;
+        self.built_language = None;
     }
 }
 
@@ -98,21 +130,22 @@ pub fn recognizer_config(spec: &LoadSpec, language: Option<&str>) -> Result<Offl
             model.whisper = OfflineWhisperModelConfig {
                 encoder: Some(path("encoder")?),
                 decoder: Some(path("decoder")?),
-                language: language.map(str::to_string),
                 task: Some("transcribe".into()),
                 ..Default::default()
             };
             model.tokens = Some(path("tokens")?);
         }
-        ModelKind::Transducer => {
+        ModelKind::Transducer | ModelKind::ZipformerTransducer => {
             model.transducer = OfflineTransducerModelConfig {
                 encoder: Some(path("encoder")?),
                 decoder: Some(path("decoder")?),
                 joiner: Some(path("joiner")?),
             };
             model.tokens = Some(path("tokens")?);
-            // The transducers in the catalog are NVIDIA NeMo models.
-            model.model_type = Some("nemo_transducer".into());
+            // NeMo transducers need saying; the others are read from the file.
+            if spec.kind == ModelKind::Transducer {
+                model.model_type = Some("nemo_transducer".into());
+            }
         }
         ModelKind::NemoCtc => {
             model.nemo_ctc = OfflineNemoEncDecCtcModelConfig { model: Some(path("model")?) };
@@ -139,6 +172,97 @@ pub fn recognizer_config(spec: &LoadSpec, language: Option<&str>) -> Result<Offl
             model.omnilingual = OfflineOmnilingualAsrCtcModelConfig { model: Some(path("model")?) };
             model.tokens = Some(path("tokens")?);
         }
+        ModelKind::Paraformer => {
+            model.paraformer = OfflineParaformerModelConfig { model: Some(path("model")?), ..Default::default() };
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::SenseVoice => {
+            let language = language.filter(|l| SENSE_VOICE_LANGUAGES.contains(l)).unwrap_or("auto");
+            model.sense_voice = OfflineSenseVoiceModelConfig {
+                model: Some(path("model")?),
+                language: Some(language.into()),
+                use_itn: true,
+                ..Default::default()
+            };
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::FunasrNano => {
+            // The crate's defaults are zeroes the library rejects, so these
+            // are the library's own defaults.
+            model.funasr_nano = OfflineFunASRNanoModelConfig {
+                encoder_adaptor: Some(path("encoder_adaptor")?),
+                llm: Some(path("llm")?),
+                embedding: Some(path("embedding")?),
+                tokenizer: Some(path("tokenizer")?),
+                system_prompt: Some("You are a helpful assistant.".into()),
+                user_prompt: Some("语音转写：".into()),
+                max_new_tokens: 512,
+                temperature: 1e-6,
+                top_p: 0.8,
+                seed: 42,
+                itn: 1,
+                ..Default::default()
+            };
+        }
+        ModelKind::FireRedAsr => {
+            model.fire_red_asr = OfflineFireRedAsrModelConfig {
+                encoder: Some(path("encoder")?),
+                decoder: Some(path("decoder")?),
+            };
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::FireRedAsrCtc => {
+            model.fire_red_asr_ctc = OfflineFireRedAsrCtcModelConfig { model: Some(path("model")?) };
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::Dolphin => {
+            model.dolphin = OfflineDolphinModelConfig { model: Some(path("model")?) };
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::Canary => {
+            model.canary = OfflineCanaryModelConfig {
+                encoder: Some(path("encoder")?),
+                decoder: Some(path("decoder")?),
+                src_lang: Some("en".into()),
+                tgt_lang: Some("en".into()),
+                use_pnc: true,
+            };
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::CohereTranscribe => {
+            model.cohere_transcribe = OfflineCohereTranscribeModelConfig {
+                encoder: Some(path("encoder")?),
+                decoder: Some(path("decoder")?),
+                use_punct: true,
+                use_itn: true,
+                ..Default::default()
+            };
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::MedasrCtc => {
+            model.medasr = OfflineMedAsrCtcModelConfig { model: Some(path("model")?) };
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::ZipformerCtc => {
+            model.zipformer_ctc = OfflineZipformerCtcModelConfig { model: Some(path("model")?), ..Default::default() };
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::WenetCtc => {
+            model.wenet_ctc = OfflineWenetCtcModelConfig { model: Some(path("model")?) };
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::Tdnn => {
+            model.tdnn = OfflineTdnnModelConfig { model: Some(path("model")?) };
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::TelespeechCtc => {
+            model.telespeech_ctc = Some(path("model")?);
+            model.tokens = Some(path("tokens")?);
+        }
+        ModelKind::W2vBertCtc => {
+            model.w2v_bert_ctc = OfflineW2vBertCtcModelConfig { model: Some(path("model")?) };
+            model.tokens = Some(path("tokens")?);
+        }
     }
 
     Ok(OfflineRecognizerConfig { model_config: model, ..Default::default() })
@@ -160,18 +284,14 @@ mod tests {
     }
 
     #[test]
-    fn whisper_gets_its_files_task_and_language() {
+    fn whisper_gets_its_files_and_task() {
         let cfg = recognizer_config(&spec(ModelKind::Whisper, &["encoder", "decoder", "tokens"]), Some("hi")).unwrap();
         let m = &cfg.model_config;
-        assert_eq!(m.whisper.language.as_deref(), Some("hi"));
         assert_eq!(m.whisper.task.as_deref(), Some("transcribe"));
         assert!(m.whisper.encoder.as_deref().unwrap().ends_with("encoder.bin"));
         assert!(m.tokens.is_some());
         assert_eq!(m.num_threads, 3);
         assert!(!m.debug);
-        // No language means "detect it".
-        let auto = recognizer_config(&spec(ModelKind::Whisper, &["encoder", "decoder", "tokens"]), None).unwrap();
-        assert_eq!(auto.model_config.whisper.language, None);
     }
 
     #[test]

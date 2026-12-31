@@ -40,6 +40,22 @@ pub enum ModelKind {
     Moonshine,
     Qwen3Asr,
     OmnilingualCtc,
+    Paraformer,
+    SenseVoice,
+    FunasrNano,
+    FireRedAsr,
+    FireRedAsrCtc,
+    Dolphin,
+    Canary,
+    CohereTranscribe,
+    MedasrCtc,
+    ZipformerCtc,
+    WenetCtc,
+    Tdnn,
+    TelespeechCtc,
+    W2vBertCtc,
+    /// Encoder / decoder / joiner that isn't a NeMo model.
+    ZipformerTransducer,
 }
 
 impl ModelKind {

@@ -24,9 +24,27 @@ pub fn max_chunk_seconds(kind: ModelKind) -> f32 {
     match kind {
         // Hard ~30 s window; leave room for the folded-in tail.
         ModelKind::Whisper => 28.0,
-        ModelKind::Moonshine | ModelKind::Qwen3Asr | ModelKind::OmnilingualCtc => 28.0,
+        ModelKind::Moonshine
+        | ModelKind::Qwen3Asr
+        | ModelKind::OmnilingualCtc
+        | ModelKind::SenseVoice
+        | ModelKind::FunasrNano
+        | ModelKind::FireRedAsr
+        | ModelKind::FireRedAsrCtc
+        | ModelKind::Dolphin
+        | ModelKind::Canary
+        | ModelKind::CohereTranscribe => 28.0,
         // Streaming-style architectures cope with much longer audio.
-        ModelKind::Transducer | ModelKind::NemoCtc => 60.0,
+        ModelKind::Transducer
+        | ModelKind::ZipformerTransducer
+        | ModelKind::NemoCtc
+        | ModelKind::Paraformer
+        | ModelKind::MedasrCtc
+        | ModelKind::ZipformerCtc
+        | ModelKind::WenetCtc
+        | ModelKind::Tdnn
+        | ModelKind::TelespeechCtc
+        | ModelKind::W2vBertCtc => 60.0,
     }
 }
 

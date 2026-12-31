@@ -13,4 +13,4 @@ path = "src/main.rs"
 [dependencies]
 bulbul-engine-core = { workspace = true }
 # Exact pin: the engine's native libraries come with this version.
-sherpa-onnx = "=2.0.1"
+sherpa-onnx = "=2.0.4"

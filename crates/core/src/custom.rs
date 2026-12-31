@@ -34,31 +34,49 @@ const fn file(role: &'static str, contains: &'static [&'static str], extensions:
 fn wants(kind: ModelKind) -> Vec<Want> {
     const ONNX: &[&str] = &[".onnx"];
     const ONNX_ORT: &[&str] = &[".onnx", ".ort"];
+    let tokens = || file("tokens", &["tokens"], &[".txt"]);
+    // One network and a token list: most CTC families.
+    let single = || vec![file("model", &["model", "ctc"], ONNX), tokens()];
+    let encoder_decoder =
+        || vec![file("encoder", &["encoder"], ONNX), file("decoder", &["decoder"], ONNX), tokens()];
     match kind {
-        ModelKind::Whisper => vec![
-            file("encoder", &["encoder"], ONNX),
-            file("decoder", &["decoder"], ONNX),
-            file("tokens", &["tokens"], &[".txt"]),
-        ],
-        ModelKind::Transducer => vec![
+        ModelKind::Whisper | ModelKind::FireRedAsr | ModelKind::Canary | ModelKind::CohereTranscribe => {
+            encoder_decoder()
+        }
+        ModelKind::Transducer | ModelKind::ZipformerTransducer => vec![
             file("encoder", &["encoder"], ONNX),
             file("decoder", &["decoder"], ONNX),
             file("joiner", &["joiner"], ONNX),
-            file("tokens", &["tokens"], &[".txt"]),
+            tokens(),
         ],
-        ModelKind::NemoCtc | ModelKind::OmnilingualCtc => {
-            vec![file("model", &["model"], ONNX), file("tokens", &["tokens"], &[".txt"])]
-        }
+        ModelKind::NemoCtc
+        | ModelKind::OmnilingualCtc
+        | ModelKind::Paraformer
+        | ModelKind::SenseVoice
+        | ModelKind::FireRedAsrCtc
+        | ModelKind::Dolphin
+        | ModelKind::MedasrCtc
+        | ModelKind::ZipformerCtc
+        | ModelKind::WenetCtc
+        | ModelKind::Tdnn
+        | ModelKind::TelespeechCtc
+        | ModelKind::W2vBertCtc => single(),
         ModelKind::Moonshine => vec![
             file("encoder", &["encoder"], ONNX_ORT),
             file("merged_decoder", &["decoder"], ONNX_ORT),
-            file("tokens", &["tokens"], &[".txt"]),
+            tokens(),
         ],
         ModelKind::Qwen3Asr => vec![
             file("conv_frontend", &["conv_frontend"], ONNX),
             file("encoder", &["encoder"], ONNX),
             file("decoder", &["decoder"], ONNX),
             Want { role: "tokenizer", contains: &["tokenizer"], extensions: &[], dir: true },
+        ],
+        ModelKind::FunasrNano => vec![
+            file("encoder_adaptor", &["encoder_adaptor"], ONNX),
+            file("llm", &["llm"], ONNX),
+            file("embedding", &["embedding"], ONNX),
+            Want { role: "tokenizer", contains: &["tokenizer", "qwen"], extensions: &[], dir: true },
         ],
     }
 }
@@ -121,6 +139,21 @@ pub fn kind_label(kind: ModelKind) -> &'static str {
         ModelKind::Moonshine => "Moonshine",
         ModelKind::Qwen3Asr => "Qwen3-ASR",
         ModelKind::OmnilingualCtc => "Omnilingual CTC",
+        ModelKind::Paraformer => "Paraformer",
+        ModelKind::SenseVoice => "SenseVoice",
+        ModelKind::FunasrNano => "FunASR Nano",
+        ModelKind::FireRedAsr => "FireRedASR",
+        ModelKind::FireRedAsrCtc => "FireRedASR CTC",
+        ModelKind::Dolphin => "Dolphin",
+        ModelKind::Canary => "Canary",
+        ModelKind::CohereTranscribe => "Cohere Transcribe",
+        ModelKind::MedasrCtc => "MedASR",
+        ModelKind::ZipformerCtc => "Zipformer CTC",
+        ModelKind::WenetCtc => "WeNet CTC",
+        ModelKind::Tdnn => "TDNN",
+        ModelKind::TelespeechCtc => "TeleSpeech CTC",
+        ModelKind::W2vBertCtc => "wav2vec-BERT CTC",
+        ModelKind::ZipformerTransducer => "Zipformer transducer",
     }
 }
 
