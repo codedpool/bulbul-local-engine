@@ -136,7 +136,7 @@ pub fn verify_manifest(manifest: &[u8], signature_b64: &str, public_key_b64: &st
     let sig = minisign_verify::Signature::decode(&text(signature_b64, "signature")?)
         .map_err(|e| Error::Engine(format!("the signature is unusable: {e}")))?;
     key.verify(manifest, &sig, false)
-        .map_err(|_| Error::Engine("the engine manifest's signature doesn't match, so it was rejected".into()))
+        .map_err(|_| Error::Engine("the signature doesn't match, so the file was rejected".into()))
 }
 
 /// Reads the protocol version out of `bulbul-engine-sherpa --version` output.

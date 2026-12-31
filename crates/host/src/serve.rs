@@ -73,10 +73,17 @@ pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
                 seq,
                 &Response::Ready { protocol: PROTOCOL_VERSION, engine_version: env!("CARGO_PKG_VERSION").into() },
             ),
-            Request::Menu { refresh: _ } => match service.menu() {
-                Ok(entries) => out.send(seq, &Response::Menu { entries }),
-                Err(e) => out.failed(seq, &e),
-            },
+            Request::Menu { refresh: false } => send_menu(&service, &out, seq),
+            Request::Menu { refresh: true } => {
+                let (service, out) = (service.clone(), out.clone());
+                tokio::spawn(async move {
+                    // Offline still gets the menu in hand.
+                    if let Err(e) = service.refresh().await {
+                        eprintln!("bulbul-engine: menu refresh failed: {e}");
+                    }
+                    send_menu(&service, &out, seq);
+                });
+            }
             Request::Install { model_id } => {
                 let (service, out) = (service.clone(), out.clone());
                 tokio::spawn(async move {
@@ -120,6 +127,13 @@ pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
     // Don't wait out a transcription nobody will read.
     let _ = tokio::time::timeout(Duration::from_secs(1), service.unload()).await;
     Ok(writer)
+}
+
+fn send_menu(service: &Service, out: &Sender, seq: u64) {
+    match service.menu() {
+        Ok(entries) => out.send(seq, &Response::Menu { entries }),
+        Err(e) => out.failed(seq, &e),
+    }
 }
 
 async fn run_jobs(service: Arc<Service>, out: Sender, mut queue: mpsc::UnboundedReceiver<(u64, Job)>) {

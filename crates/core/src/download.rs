@@ -157,6 +157,32 @@ impl Installer {
         Ok(())
     }
 
+    /// Reads a small https file into memory, refusing one over `cap` bytes.
+    pub(crate) async fn fetch_small(&self, url: &str, cap: usize) -> Result<Vec<u8>> {
+        let net = |m: String| Error::Network { what: url.to_string(), message: m };
+        if !self.allow_http && !url.starts_with("https://") {
+            return Err(net("only https:// downloads are allowed".into()));
+        }
+        let mut response = self
+            .client
+            .get(url)
+            .timeout(STALL_TIMEOUT)
+            .send()
+            .await
+            .map_err(|e| net(e.to_string()))?;
+        if !response.status().is_success() {
+            return Err(net(format!("the server answered {}", response.status().as_u16())));
+        }
+        let mut body = Vec::new();
+        while let Some(chunk) = response.chunk().await.map_err(|e| net(e.to_string()))? {
+            if body.len() + chunk.len() > cap {
+                return Err(net("the file is larger than expected".into()));
+            }
+            body.extend_from_slice(&chunk);
+        }
+        Ok(body)
+    }
+
     /// Downloads one file to `dest`, resuming and retrying, and checks its
     /// size and sha256. Used for things that aren't catalog models.
     pub(crate) async fn download_verified(

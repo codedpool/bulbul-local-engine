@@ -16,6 +16,8 @@ pub mod components;
 pub mod custom;
 pub mod custom_store;
 #[cfg(feature = "download")]
+pub mod delivery;
+#[cfg(feature = "download")]
 pub mod download;
 #[cfg(feature = "download")]
 pub mod engine;

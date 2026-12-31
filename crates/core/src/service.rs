@@ -10,7 +10,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 use std::time::Duration;
 
 use bulbul_engine_protocol::{Licence, MenuEntry, ModelStatus};
@@ -19,6 +19,7 @@ use crate::backend::{Backend, Backends, InstalledModel};
 use crate::chunk::max_chunk_seconds;
 use crate::components::{ComponentStore, Components};
 use crate::custom_store::{CustomModel, CustomStore};
+use crate::delivery::{fetch_newer, newest};
 use crate::download::{CancelToken, Installer, ProgressFn};
 use crate::engine::worker_file_name;
 use crate::error::{Error, Result};
@@ -34,7 +35,7 @@ const DEFAULT_CHUNK_SECONDS: f32 = 30.0;
 /// Starts backends. A program placed beside the engine wins over a downloaded
 /// one, which is how development builds and bundled installs work.
 struct Programs {
-    components: Components,
+    components: RwLock<Arc<Components>>,
     store: ComponentStore,
     beside: Option<PathBuf>,
 }
@@ -45,7 +46,11 @@ impl Programs {
         if let Some(p) = local.filter(|p| p.is_file()) {
             return Some(p);
         }
-        self.components.find("sherpa", "cpu").and_then(|c| self.store.program(c))
+        self.components().find("sherpa", "cpu").and_then(|c| self.store.program(c))
+    }
+
+    fn components(&self) -> Arc<Components> {
+        self.components.read().unwrap_or_else(|e| e.into_inner()).clone()
     }
 }
 
@@ -73,7 +78,8 @@ impl Backends for Registry {
 }
 
 pub struct Service {
-    menu: Menu,
+    menu: RwLock<Arc<Menu>>,
+    cache: PathBuf,
     installer: Installer,
     programs: Arc<Programs>,
     registry: Arc<Registry>,
@@ -94,8 +100,9 @@ impl Service {
     /// Must be called inside a Tokio runtime.
     pub fn open(data_dir: &Path, beside: Option<PathBuf>) -> Result<Arc<Service>> {
         std::fs::create_dir_all(data_dir).map_err(|e| Error::io(data_dir, e))?;
+        let cache = data_dir.join("cache");
         let programs = Arc::new(Programs {
-            components: Components::bundled()?,
+            components: RwLock::new(Arc::new(newest(&cache, Components::bundled()?))),
             store: ComponentStore::new(data_dir.join("backends")),
             beside,
         });
@@ -103,7 +110,8 @@ impl Service {
         let session = Session::new(registry.clone(), SessionConfig::default());
         session.spawn_idle_reaper();
         Ok(Arc::new(Service {
-            menu: Menu::bundled()?,
+            menu: RwLock::new(Arc::new(newest(&cache, Menu::bundled()?))),
+            cache,
             installer: Installer::new(Store::new(data_dir.join("models")))?,
             programs,
             registry,
@@ -114,10 +122,27 @@ impl Service {
         }))
     }
 
+    fn current_menu(&self) -> Arc<Menu> {
+        self.menu.read().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    /// Takes a newer published menu and component list, if there are any.
+    pub async fn refresh(&self) -> Result<()> {
+        let have = self.programs.components().version;
+        if let Some(c) = fetch_newer::<Components>(&self.installer, &self.cache, have).await? {
+            *self.programs.components.write().unwrap_or_else(|e| e.into_inner()) = Arc::new(c);
+        }
+        let have = self.current_menu().version;
+        if let Some(m) = fetch_newer::<Menu>(&self.installer, &self.cache, have).await? {
+            *self.menu.write().unwrap_or_else(|e| e.into_inner()) = Arc::new(m);
+        }
+        Ok(())
+    }
+
     /// The models this engine can run here, with what's on disk for each.
     pub fn menu(&self) -> Result<Vec<MenuEntry>> {
         let mut out = Vec::new();
-        for m in &self.menu.models {
+        for m in &self.current_menu().models {
             if !m.runs_on(std::env::consts::OS, env!("CARGO_PKG_VERSION"))
                 || !self.registry.supports(&m.backend, &m.model_type)
             {
@@ -170,7 +195,8 @@ impl Service {
 
     /// Downloads the model's backend if needed, then the model.
     pub async fn install(&self, id: &str, on_progress: ProgressFn) -> Result<()> {
-        let entry = self.menu.get(id)?;
+        let menu = self.current_menu();
+        let entry = menu.get(id)?;
         if !self.registry.supports(&entry.backend, &entry.model_type) {
             return Err(Error::Unsupported(format!("this engine can't run {}", entry.name)));
         }
@@ -195,7 +221,8 @@ impl Service {
         if backend == "sherpa" && self.programs.sherpa().is_some() {
             return Ok(());
         }
-        let component = self.programs.components.find(backend, "cpu").ok_or_else(|| {
+        let components = self.programs.components();
+        let component = components.find(backend, "cpu").ok_or_else(|| {
             Error::Unsupported(format!("there is no {backend} backend for this computer yet"))
         })?;
         self.programs.store.install(&self.installer, component, cancel, on_progress).await?;
@@ -229,7 +256,7 @@ impl Service {
     }
 
     pub fn add_custom(&self, model: CustomModel) -> Result<()> {
-        if self.menu.get(&model.id).is_ok() {
+        if self.current_menu().get(&model.id).is_ok() {
             return Err(Error::Engine(format!("\"{}\" is already a model on the menu", model.id)));
         }
         lock(&self.custom).add(model)
@@ -248,7 +275,8 @@ impl Service {
                 max_chunk_seconds: ModelKind::parse(&c.model_type).map_or(DEFAULT_CHUNK_SECONDS, max_chunk_seconds),
             });
         }
-        let entry = self.menu.get(id)?;
+        let menu = self.current_menu();
+        let entry = menu.get(id)?;
         let store = self.installer.store();
         if !matches!(store.status(entry)?, Status::Installed { .. }) {
             return Err(Error::NotInstalled(entry.id.clone()));
