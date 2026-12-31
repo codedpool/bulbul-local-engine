@@ -83,6 +83,10 @@ impl Session {
     /// Transcribes with `model`, loading it first if needed. One dictation at a
     /// time: concurrent calls queue up.
     pub async fn transcribe(&self, model: &InstalledModel, audio: &Audio, language: Option<&str>) -> Result<Transcript> {
+        self.decode_piece(model, audio, language, true).await
+    }
+
+    pub async fn decode_piece(&self, model: &InstalledModel, audio: &Audio, language: Option<&str>, finished: bool) -> Result<Transcript> {
         let mut state = self.state.lock().await;
         let result = match self.attempt(&mut state, model, audio, language).await {
             Err(e) if is_backend_failure(&e) => {
@@ -96,10 +100,16 @@ impl Session {
             }
             other => other,
         };
-        if self.low_memory.load(Ordering::Relaxed) {
+        if finished && self.low_memory.load(Ordering::Relaxed) {
             *state = None;
         }
         result
+    }
+
+    pub async fn finish_stream(&self) {
+        if self.low_memory.load(Ordering::Relaxed) {
+            self.unload().await;
+        }
     }
 
     pub fn set_low_memory(&self, enabled: bool) {

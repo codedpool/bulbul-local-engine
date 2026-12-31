@@ -17,14 +17,35 @@ use crate::engine::verify_manifest;
 use crate::error::{Error, Result};
 use crate::menu::Menu;
 
-/// Where the signed files are published, and the key that signs them. The
-/// release workflow sets both when it builds the engine; a local build has
-/// neither and uses only the built-in copies.
+// Where the signed files are published, and the key that signs them. The
+// desktop release workflow sets both. Android pins the same source and key.
+// Local desktop builds use only built-in copies by default.
+#[cfg(target_os = "android")]
+const BASE_URL: Option<&str> = Some("https://github.com/codedpool/bulbul-local-engine/releases/download/catalog");
+#[cfg(target_os = "android")]
+const PUBLIC_KEY: Option<&str> = Some(include_str!("../engine.pub"));
+#[cfg(not(target_os = "android"))]
 const BASE_URL: Option<&str> = option_env!("BULBUL_ENGINE_CATALOG_URL");
+#[cfg(not(target_os = "android"))]
 const PUBLIC_KEY: Option<&str> = option_env!("BULBUL_ENGINE_PUBLIC_KEY");
 
 /// Far more than either file needs.
 const MAX_BYTES: usize = 4 << 20;
+
+/// Use the same signed catalog as desktop. Apply mobile policy even to cached copies.
+pub async fn mobile_menu(installer: &Installer, cache: &Path, bundled: Menu, refresh: bool) -> Result<Menu> {
+    let mut menu = newest(cache, bundled);
+    if refresh {
+        if let Ok(Some(updated)) = fetch_newer::<Menu>(installer, cache, menu.version).await {
+            menu = updated;
+        }
+    }
+    menu.models.retain(|m| m.platforms.iter().any(|p| p == "android")
+        && m.runs_on("android", env!("CARGO_PKG_VERSION"))
+        && matches!(m.backend.as_str(), "sherpa" | "whispercpp")
+        && m.disk_bytes <= 100 * 1024 * 1024);
+    Ok(menu)
+}
 
 pub trait Document: Sized {
     /// File name both where it's published and in the cache.

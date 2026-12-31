@@ -1,4 +1,4 @@
-# Bulbul handoff for 0.3.0
+# Bulbul handoff for 0.3.1
 
 ## Desktop installation
 
@@ -32,7 +32,26 @@ Attach raw mono little-endian float32 samples to transcribe only. Show transcrip
 
 Low memory mode trades reload time for releasing the backend after dictation. Zero idle timeout disables timed unloading. Estimated_weight_mib rounds unpacked file bytes up to MiB and approximates fully resident weights. Actual RAM depends on mapping, runtime, audio length and device. Keep unknown memory_mb values unknown.
 
+## Live dictation from 0.3.1
+
+Check engine_version in ready. Older hosts can still handle batch transcription. After load, use one live session per host. Allocate a fresh unsigned stream_id per recording. Each header below is its own frame.
+
+```jsonl
+{"seq":10,"type":"stream_start","stream_id":41,"language":"en"}
+{"seq":11,"type":"stream_audio","stream_id":41}
+{"seq":12,"type":"stream_audio","stream_id":41}
+{"seq":13,"type":"stream_finish","stream_id":41}
+```
+
+Attach 0.25 to 1 second of mono 16 kHz float32 little-endian PCM to each stream_audio, allowing a shorter last frame. Send no audio on finish. Keep capture separate from the pipe writer. Await each acknowledgement, buffer pending audio with a bound and retry a busy frame before sending later audio. Retain the recording until success so batch fallback is possible on overload or backend error.
+
+Start returns done. Audio returns done or partial with stream_id, stable and preview. Replace the whole overlay on partial, showing stable followed by the revisable preview. Only insert the final transcript from finish. To discard instead, send stream_cancel with the same stream_id and ignore outstanding previews. Cancellation queues behind any active inference. Finish or cancel before switching models.
+
+This is windowed transcription with offline models. Previews re-decode approximately every two seconds of received audio. Once the window grows past eight seconds, the engine commits a prefix at a quiet point and retains the tail. Model speed affects latency. The overlay may briefly lose provisional words at a boundary. This costs more CPU than batch decoding. Measure on the target device before enabling by default.
+
 ## Android and distribution
+
+Use the core download feature and call `delivery::mobile_menu(&installer, &cache, bundled, true).await` from Android with the parsed ZIP menu and an app-private cache. Serialize refreshes. Pass false for offline startup. The engine applies Android eligibility and the 100 MiB unpacked limit after signature and version checks. A compatible new entry needs only a catalog publication. The desktop stream protocol requires a desktop host. Android microphone handling and live native inference remain app integration work.
 
 Follow the [Android guide](android/README.md) to combine the verified native package with the app in its build workflow. Package the mobile menu and notices. Validate ABI, JNI calls, model loading, dictation, idle memory and peak memory on real phones before rollout. Desktop integration also needs runtime checks for cancellation, interruption, rollback and GPU fallback.
 

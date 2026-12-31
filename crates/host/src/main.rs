@@ -6,6 +6,7 @@
 
 mod output;
 mod serve;
+mod live;
 
 use std::path::PathBuf;
 use std::process::ExitCode;

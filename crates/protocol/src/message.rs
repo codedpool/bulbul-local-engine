@@ -61,6 +61,11 @@ pub enum Request {
         #[serde(default)]
         language: Option<String>,
     },
+    StreamStart { stream_id: u64, #[serde(default)] language: Option<String> },
+    /// Up to one second of 16 kHz mono float32 PCM.
+    StreamAudio { stream_id: u64 },
+    StreamFinish { stream_id: u64 },
+    StreamCancel { stream_id: u64 },
     Shutdown,
     #[serde(other)]
     Unknown,
@@ -84,6 +89,7 @@ pub enum Response {
     },
     Done,
     Loaded,
+    Partial { stream_id: u64, stable: String, preview: String },
     Transcript {
         text: String,
         #[serde(default)]

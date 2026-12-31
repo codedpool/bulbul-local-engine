@@ -2,7 +2,7 @@
 
 The on-device speech-to-text engine for Bulbul. It offers a menu of speech models, downloads the one you pick, and runs it in a separate process.
 
-## 0.3.0 integration
+## 0.3.1 integration
 
 Start with the [protocol 2 handoff](INTEGRATION.md). The [engine release](https://github.com/codedpool/bulbul-local-engine/releases/tag/engine) supplies six desktop hosts, signed metadata and an Android ARM64 package. The [catalog](https://github.com/codedpool/bulbul-local-engine/releases/tag/catalog) updates separately. Runtime, recovery and device testing remain pending.
 
@@ -11,7 +11,7 @@ Start with the [protocol 2 handoff](INTEGRATION.md). The [engine release](https:
 1. Check the model card, redistribution terms, upstream backend revision and required file names. Copy an entry with the same backend and type in `menu/models.json`. Use a unique stable ID, explicit languages, license URL, author, conversion status and attribution. Keep experimental models marked. Add a minimum engine version when support requires new code.
 2. Run `python menu/build_menu.py --inspect ID` from the root. Map the required files to their actual paths. Use immutable sources and review the resolved revision, sizes and hashes. Keep mobile opt-in explicit. Android currently accepts only selected sherpa and Whisper models up to 100 MiB unpacked.
 3. Run `python menu/build_menu.py` or use `--rebuild ID` to refresh an existing source. Review the generated diff in `crates/core/menu.json`, update the [credits](THIRD_PARTY_NOTICES.md) and compile with `cargo check --workspace --all-targets --locked`.
-4. Use the catalog workflow for compatible additions after the first engine release. For new backends, bump the workspace version and publish an engine first. Rebuild the Android ZIP to refresh its embedded menu.
+4. Use the catalog workflow for compatible additions after the first engine release. For new backends, bump the workspace version and publish an engine first. Android can refresh the signed menu through the core library. Rebuild the ZIP for a new offline snapshot.
 
 See the [audit and build record](AUDIT.md) for desktop artifacts, protocol changes and remaining validation.
 

@@ -19,6 +19,7 @@ use crate::output::{Sender, Writer};
 
 /// Work that touches the loaded model.
 enum Job {
+    Stream(Request, Vec<u8>),
     Load(String),
     Unload,
     Prune,
@@ -149,6 +150,13 @@ pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
                     Err(_) => out.error(seq, ErrorKind::Busy, "audio queue full"),
                 }
             }
+            Request::StreamAudio { .. } if payload.is_empty() || payload.len() > 64_000 => {
+                out.error(seq, ErrorKind::Other, "send at most one second of 16 kHz PCM");
+            }
+            Request::StreamStart { .. } | Request::StreamCancel { .. } | Request::StreamFinish { .. }
+                if !payload.is_empty() => out.error(seq, ErrorKind::Other, "unexpected audio"),
+            Request::StreamStart { .. } | Request::StreamAudio { .. } |
+            Request::StreamFinish { .. } | Request::StreamCancel { .. } => queue(Job::Stream(request, payload)),
             Request::Shutdown => {
                 out.send(seq, &Response::Done);
                 break;
@@ -173,8 +181,20 @@ fn send_menu(service: &Service, out: &Sender, seq: u64) {
 async fn run_jobs(service: Arc<Service>, out: Sender, mut queue: mpsc::Receiver<(u64, Job)>) {
     // What `Transcribe` uses: the model last asked for with `Load`.
     let mut current: Option<String> = None;
+    let mut live = None;
     while let Some((seq, job)) = queue.recv().await {
         match job {
+            Job::Stream(request, bytes) => {
+                let Some(id) = current.as_deref() else {
+                    out.failed(seq, &Error::NotLoaded);
+                    continue;
+                };
+                match crate::live::handle(&mut live, &service, id, request, bytes).await {
+                    Ok(reply) => out.send(seq, &reply),
+                    Err(e) => out.failed(seq, &e),
+                }
+            }
+            _ if live.is_some() => out.error(seq, ErrorKind::Busy, "finish or cancel the live session first"),
             Job::Load(id) => match service.load(&id).await {
                 Ok(()) => {
                     current = Some(id);

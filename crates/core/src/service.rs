@@ -541,6 +541,10 @@ impl Service {
     }
 
     pub async fn transcribe(&self, id: &str, audio: &Audio, language: Option<&str>) -> Result<Transcript> {
+        self.decode_piece(id, audio, language, true).await
+    }
+
+    pub async fn decode_piece(&self, id: &str, audio: &Audio, language: Option<&str>, finished: bool) -> Result<Transcript> {
         let model = self.resolve(id)?;
         let menu = self.current_menu();
         let language = language.or_else(|| {
@@ -550,7 +554,11 @@ impl Service {
                 _ => None,
             }
         });
-        self.session.transcribe(&model, audio, language).await
+        self.session.decode_piece(&model, audio, language, finished).await
+    }
+
+    pub async fn finish_stream(&self) {
+        self.session.finish_stream().await;
     }
 
     /// Explicit maintenance only. Keep the two latest installed copies of
