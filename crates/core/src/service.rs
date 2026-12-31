@@ -92,7 +92,9 @@ impl Programs {
 
     /// Whether an adapter could be run here, installed or not.
     fn has_adapter(&self, adapter: &str) -> bool {
-        if !is_safe_id(adapter) || self.components().find("uv", "cpu").is_none() {
+        // PyTorch publishes no builds for Intel Macs any more.
+        let intel_mac = cfg!(all(target_os = "macos", target_arch = "x86_64"));
+        if intel_mac || !is_safe_id(adapter) || self.components().find("uv", "cpu").is_none() {
             return false;
         }
         match self.runner_root() {
