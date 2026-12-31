@@ -1,0 +1,39 @@
+# Bulbul handoff for 0.3.0
+
+## Desktop installation
+
+Pin the engine repository revision in Bulbul. Use bulbul-engine-core with the download feature and bulbul-engine-protocol from that revision. Trust the checked-in `crates/core/engine.pub`. Never accept a replacement key downloaded alongside a manifest.
+
+1. Use an app-private data folder. Serialize installs, startup and rollback across app instances. Stop and reap the old host before swapping files.
+2. Call `installer.engine_update().await`. It verifies the signature on [engine-manifest.json](https://github.com/codedpool/bulbul-local-engine/releases/download/engine/engine-manifest.json), the desktop protocol and the target. Display `update.version()`. Call `update.install(&installer, &data, &cancel, progress).await` to stage the matching binary and check its compressed and unpacked hashes. Keep cancellation separate from user model downloads.
+3. For offline startup use `engine::installed_engine(&data)` to recheck the saved manifest and executable. Launch the returned path directly with `--data-dir <absolute data folder>`. Pipe stdin and stdout and drain stderr separately. Leave old protocol installations untouched.
+4. Require a timely protocol 2 ready response. On a failed upgrade, stop the new host, call `engine::rollback(&data)` once and retry the handshake on the verified previous version. Surface errors if no verified version is available. Never fall back to an arbitrary sibling executable. Defer retrying a known bad release.
+5. Signed catalog files live under [catalog](https://github.com/codedpool/bulbul-local-engine/releases/tag/catalog). The release host downloads components on demand and verifies hashes from trusted metadata. A first model install needs network access. Preserve the included license materials.
+
+## Desktop wire format
+
+Use [the Rust codec](crates/protocol/src/message.rs). Each frame starts with two little-endian u32 byte lengths followed by UTF-8 JSON (up to 1 MiB) and optional audio (up to 256 MiB). Write each frame atomically relative to other requests. Match replies by unsigned seq and keep reading through progress events. The worker protocol is internal.
+
+Example JSON headers in request order, waiting for each operation to succeed before continuing
+
+```jsonl
+{"seq":1,"type":"hello","protocol":2}
+{"seq":2,"type":"menu","refresh":true}
+{"seq":3,"type":"settings","idle_unload_seconds":60,"low_memory":true,"num_threads":0,"use_gpu":false}
+{"seq":4,"type":"install","model_id":"moonshine-tiny-en"}
+{"seq":5,"type":"load","model_id":"moonshine-tiny-en"}
+{"seq":6,"type":"transcribe","sample_rate":16000,"language":"en"}
+{"seq":7,"type":"unload"}
+{"seq":8,"type":"prune"}
+{"seq":9,"type":"shutdown"}
+```
+
+Attach raw mono little-endian float32 samples to transcribe only. Show transcript text and optional language. Handle busy, cancellation and disk space errors separately. Cancel an install with a new seq and the same model_id. Prune only when unloaded and downloads have stopped. It retains recent and last working versions.
+
+Low memory mode trades reload time for releasing the backend after dictation. Zero idle timeout disables timed unloading. Estimated_weight_mib rounds unpacked file bytes up to MiB and approximates fully resident weights. Actual RAM depends on mapping, runtime, audio length and device. Keep unknown memory_mb values unknown.
+
+## Android and distribution
+
+Follow the [Android guide](android/README.md) to combine the verified native package with the app in its build workflow. Package the mobile menu and notices. Validate ABI, JNI calls, model loading, dictation, idle memory and peak memory on real phones before rollout. Desktop integration also needs runtime checks for cancellation, interruption, rollback and GPU fallback.
+
+The engine signing key authenticates distribution data. Android app signing, Windows Authenticode and Apple notarization are separate. The local ignored .env holds Windows CurrentUser DPAPI ciphertext for the private key and password. Keep the Windows profile available for recovery. Store a separate encrypted portable recovery copy under owner control before migrating machines. Never log the decoded values or pass them as command-line arguments.
