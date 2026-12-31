@@ -93,7 +93,7 @@ fn quietest_point(window: &[f32], frame: usize) -> usize {
     let mut best_energy = f32::MAX;
     let mut i = 0;
     while i + frame <= window.len() {
-        let energy = window[i..i + frame].iter().map(|s| s.abs()).sum::<f32>() / frame as f32;
+        let energy = mean_amplitude(&window[i..i + frame]);
         if energy <= best_energy {
             best_energy = energy;
             best = i + frame / 2;
@@ -103,9 +103,29 @@ fn quietest_point(window: &[f32], frame: usize) -> usize {
     best
 }
 
+fn mean_amplitude(frame: &[f32]) -> f32 {
+    frame.iter().map(|s| s.abs()).sum::<f32>() / frame.len() as f32
+}
+
+/// Reject taps under 100 ms and recordings without one active 20 ms frame.
+/// Check frames individually so long pauses do not drown out a short utterance.
+pub fn has_signal(samples: &[f32], rate: u32) -> bool {
+    rate > 0 && samples.len() >= rate.div_ceil(10) as usize
+        && samples.chunks((rate / 50).max(1) as usize).any(|f| mean_amplitude(f) > 0.0001)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn skips_silence_and_taps_but_keeps_quiet_speech() {
+        assert!(!has_signal(&[1.0; 1599], 16000));
+        let mut clip = vec![0.0; 90 * 16000];
+        assert!(!has_signal(&clip, 16000));
+        clip[800..1120].fill(0.001);
+        assert!(has_signal(&clip, 16000));
+    }
 
     const RATE: u32 = 16_000;
 

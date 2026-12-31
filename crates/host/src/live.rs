@@ -84,7 +84,7 @@ pub async fn handle(
             sample_rate: RATE as u32,
             samples: s.pending[..n].to_vec(),
         };
-        if audio.samples.iter().any(|x| x.abs() > 0.0001) {
+        if bulbul_engine_core::chunk::has_signal(&audio.samples, audio.sample_rate) {
             let result = service
                 .decode_piece(model, &audio, s.language.as_deref(), false)
                 .await;

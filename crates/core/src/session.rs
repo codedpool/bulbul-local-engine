@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::Mutex;
 
 use crate::backend::{Backend, Backends, Hardware, InstalledModel};
-use crate::chunk::split_at_quiet_points;
+use crate::chunk::{has_signal, split_at_quiet_points};
 use crate::error::{Error, Result};
 use crate::transcriber::{Audio, Transcript};
 
@@ -164,12 +164,18 @@ impl Session {
         audio: &Audio,
         language: Option<&str>,
     ) -> Result<Transcript> {
+        if !has_signal(&audio.samples, audio.sample_rate) {
+            return Ok(Transcript { text: String::new(), language: None });
+        }
         self.ensure(state, model).await?;
         let loaded = state.as_mut().ok_or(Error::NotLoaded)?;
 
         let mut parts: Vec<String> = Vec::new();
         let mut detected = None;
         for piece in split_at_quiet_points(&audio.samples, audio.sample_rate, model.max_chunk_seconds) {
+            if piece.len() != audio.samples.len() && !has_signal(piece, audio.sample_rate) {
+                continue;
+            }
             let owned;
             let piece = if piece.len() == audio.samples.len() {
                 audio

@@ -24,6 +24,23 @@ pub struct SherpaTranscriber {
     built_language: Option<String>,
 }
 
+// Shared language tokens of the multilingual Whisper checkpoints. Sherpa
+// terminates the process for unknown codes, including regional app tags.
+fn whisper_language(tag: Option<&str>) -> Option<&str> {
+    const CODES: &[&str] = &[
+        "af", "am", "ar", "as", "az", "ba", "be", "bg", "bn", "bo", "br", "bs",
+        "ca", "cs", "cy", "da", "de", "el", "en", "es", "et", "eu", "fa", "fi",
+        "fo", "fr", "gl", "gu", "ha", "haw", "he", "hi", "hr", "ht", "hu", "hy",
+        "id", "is", "it", "ja", "jw", "ka", "kk", "km", "kn", "ko", "la", "lb",
+        "ln", "lo", "lt", "lv", "mg", "mi", "mk", "ml", "mn", "mr", "ms", "mt",
+        "my", "ne", "nl", "nn", "no", "oc", "pa", "pl", "ps", "pt", "ro", "ru",
+        "sa", "sd", "si", "sk", "sl", "sn", "so", "sq", "sr", "su", "sv", "sw",
+        "ta", "te", "tg", "th", "tk", "tl", "tr", "tt", "uk", "ur", "uz", "vi",
+        "yi", "yo", "zh",
+    ];
+    tag.filter(|code| CODES.contains(code))
+}
+
 /// What SenseVoice can be told to expect; anything else means "detect it".
 const SENSE_VOICE_LANGUAGES: &[&str] = &["zh", "en", "ja", "ko", "yue"];
 /// What Cohere Transcribe understands. It has no detection of its own.
@@ -63,7 +80,11 @@ impl Transcriber for SherpaTranscriber {
 
     fn transcribe(&mut self, audio: &Audio, opts: &TranscribeOptions) -> Result<Transcript> {
         let spec = self.spec.clone().ok_or(Error::NotLoaded)?;
-        let language = opts.language.as_deref();
+        let language = if spec.kind == ModelKind::Whisper {
+            whisper_language(opts.language.as_deref())
+        } else {
+            opts.language.as_deref()
+        };
 
         // SenseVoice takes its language when it's built, so a change of
         // language means rebuilding.
@@ -99,7 +120,7 @@ impl Transcriber for SherpaTranscriber {
         stream.accept_waveform(audio.sample_rate as i32, &audio.samples);
         recognizer.decode(&stream);
         let text = stream.get_result().map(|r| r.text.trim().to_string()).unwrap_or_default();
-        Ok(Transcript { text, language: opts.language.clone() })
+        Ok(Transcript { text, language: language.map(str::to_owned) })
     }
 
     fn unload(&mut self) {
