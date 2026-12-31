@@ -13,6 +13,11 @@ name: Engine release
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Sign and publish a versioned release
+        type: boolean
+        default: false
 
 concurrency:
   group: release
@@ -52,14 +57,16 @@ jobs:
           SHERPA_ONNX_ARCHIVE_DIR: ${{ github.workspace }}/sherpa-archives
         run: cargo build --release --locked --target ${{ matrix.target }} -p bulbul-engine-backend-sherpa
       - name: Make sure Rosetta is available
-        if: matrix.platform == 'macos-x86_64'
+        if: inputs.publish && matrix.platform == 'macos-x86_64'
         run: /usr/bin/pgrep oahd >/dev/null || softwareupdate --install-rosetta --agree-to-license
-      - name: Check it runs
+      - name: Stage worker and check release version
         shell: bash
         run: |
-          out=$(${{ matrix.run_prefix }} target/${{ matrix.target }}/release/bulbul-engine-sherpa${{ matrix.ext }} --version)
+          if [[ "${{ inputs.publish }}" == true ]]; then
+            out=$(${{ matrix.run_prefix }} target/${{ matrix.target }}/release/bulbul-engine-sherpa${{ matrix.ext }} --version)
           echo "$out"
           echo "$out" | grep -q "^bulbul-engine-sherpa "
+          fi
           mkdir -p staged/${{ matrix.platform }}
           cp target/${{ matrix.target }}/release/bulbul-engine-sherpa${{ matrix.ext }} staged/${{ matrix.platform }}/
       - uses: actions/upload-artifact@v4
@@ -114,17 +121,23 @@ jobs:
           BULBUL_ENGINE_CATALOG_URL: ${{ env.DOWNLOADS }}/catalog
           BULBUL_ENGINE_PUBLIC_KEY: ${{ vars.ENGINE_PUBLIC_KEY }}
         run: |
-          test -n "$BULBUL_ENGINE_PUBLIC_KEY" || { echo "the ENGINE_PUBLIC_KEY variable isn't set"; exit 1; }
+          if [[ "${{ inputs.publish }}" != true ]]; then
+            unset BULBUL_ENGINE_PUBLIC_KEY BULBUL_ENGINE_CATALOG_URL
+          else
+            test -n "$BULBUL_ENGINE_PUBLIC_KEY" || { echo "the ENGINE_PUBLIC_KEY variable isn't set"; exit 1; }
+          fi
           cargo build --release --locked --target ${{ matrix.target }} -p bulbul-engine
       - name: Make sure Rosetta is available
-        if: matrix.platform == 'macos-x86_64'
+        if: inputs.publish && matrix.platform == 'macos-x86_64'
         run: /usr/bin/pgrep oahd >/dev/null || softwareupdate --install-rosetta --agree-to-license
-      - name: Check it runs and speaks protocol 2
+      - name: Stage engine and check release protocol
         shell: bash
         run: |
-          out=$(${{ matrix.run_prefix }} target/${{ matrix.target }}/release/bulbul-engine${{ matrix.ext }} --version)
+          if [[ "${{ inputs.publish }}" == true ]]; then
+            out=$(${{ matrix.run_prefix }} target/${{ matrix.target }}/release/bulbul-engine${{ matrix.ext }} --version)
           echo "$out"
           echo "$out" | grep -q "protocol 2"
+          fi
           mkdir -p staged/${{ matrix.platform }}
           cp target/${{ matrix.target }}/release/bulbul-engine${{ matrix.ext }} staged/${{ matrix.platform }}/
       - uses: actions/upload-artifact@v4
@@ -134,6 +147,7 @@ jobs:
           if-no-files-found: error
 
   publish:
+    if: inputs.publish
     needs: engine
     runs-on: ubuntu-22.04
     permissions:
