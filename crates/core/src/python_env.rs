@@ -21,6 +21,15 @@ const MARKER: &str = ".complete";
 const REQUIREMENTS: &str = "requirements.txt";
 const PYTHON_VERSION: &str = "python-version";
 
+// Maya uses the same pinned Transformers stack. Share its Python and Torch install.
+fn dependencies(adapter: &Path) -> PathBuf {
+    if adapter.file_name().is_some_and(|n| n == "maya_transcribe") {
+        adapter.with_file_name("transformers")
+    } else {
+        adapter.to_owned()
+    }
+}
+
 /// The folder for an adapter's environment. Its name follows from what goes
 /// into it, so a changed adapter gets a fresh one.
 fn env_dir(envs: &Path, adapter: &Path) -> Result<PathBuf> {
@@ -44,7 +53,7 @@ fn python_in(env: &Path) -> PathBuf {
 
 /// The interpreter of a fully built environment.
 pub fn installed_python(envs: &Path, adapter: &Path) -> Option<PathBuf> {
-    let env = env_dir(envs, adapter).ok()?;
+    let env = env_dir(envs, &dependencies(adapter)).ok()?;
     let python = python_in(&env);
     (env.join(MARKER).is_file() && python.is_file()).then_some(python)
 }
@@ -60,7 +69,8 @@ pub async fn build(
     if installed_python(envs, adapter).is_some() {
         return Ok(());
     }
-    let env = env_dir(envs, adapter)?;
+    let adapter = dependencies(adapter);
+    let env = env_dir(envs, &adapter)?;
     let version_file = adapter.join(PYTHON_VERSION);
     let version = fs::read_to_string(&version_file).map_err(|e| Error::io(&version_file, e))?;
     // uv doesn't report a total, so this only says that work is going on.

@@ -326,6 +326,9 @@ impl Service {
             (&c.backend, &c.model_type)
         } else {
             let entry = menu.get(id)?;
+            if !entry.runs_on(std::env::consts::OS, env!("CARGO_PKG_VERSION")) {
+                return Err(Error::Unsupported(format!("{id} is unavailable on this platform or engine version")));
+            }
             (&entry.backend, &entry.model_type)
         };
         if !self.registry.supports(backend, kind) {
@@ -436,6 +439,9 @@ impl Service {
         }
         let menu = self.current_menu();
         let entry = menu.get(id)?;
+        if !entry.runs_on(std::env::consts::OS, env!("CARGO_PKG_VERSION")) {
+            return Err(Error::Unsupported(format!("{id} is unavailable on this platform or engine version")));
+        }
         let store = self.installer.store();
         match store.status(entry)? {
             Status::Installed { verified: true } => {}
@@ -467,6 +473,14 @@ impl Service {
 
     pub async fn transcribe(&self, id: &str, audio: &Audio, language: Option<&str>) -> Result<Transcript> {
         let model = self.resolve(id)?;
+        let menu = self.current_menu();
+        let language = language.or_else(|| {
+            let entry = menu.get(id).ok()?;
+            match entry.languages.as_slice() {
+                [only] if entry.backend == WHISPER && !entry.multilingual => Some(only.as_str()),
+                _ => None,
+            }
+        });
         self.session.transcribe(&model, audio, language).await
     }
 

@@ -36,6 +36,8 @@ pub enum ModelKind {
     Whisper,
     /// Encoder / decoder / joiner (Parakeet and friends).
     Transducer,
+    /// SraVaani 1.5, a NeMo TDT model with 128 mel features.
+    SraVaani,
     NemoCtc,
     Moonshine,
     Qwen3Asr,
@@ -79,7 +81,7 @@ pub struct ModelEntry {
     /// can read a menu that has types it doesn't know.
     #[serde(rename = "type")]
     pub model_type: String,
-    /// ISO 639-1 codes the model is meant for. Empty with `multilingual`
+    /// Language tags, including three-letter codes and script variants. Empty with `multilingual`
     /// set means "many languages; see the model's own docs".
     pub languages: Vec<String>,
     pub multilingual: bool,

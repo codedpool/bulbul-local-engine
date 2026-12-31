@@ -8,7 +8,7 @@ cargo build --release --locked --target aarch64-linux-android -p bulbul-engine-c
 mkdir -p target/dist
 version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')
 name="bulbul-engine-$version-android-arm64-v8a"
-cp crates/core/menu.json target/package/
+python3 android/mobile_menu.py crates/core/menu.json target/package/menu.json
 cp LICENSE target/package/licenses/bulbul.txt
 cd target/package
 printf 'version=%s\ncommit=%s\nndk=%s\nmin_sdk=26\nabi=arm64-v8a\n' "$version" "$GITHUB_SHA" "$NDK_VERSION" > build.properties

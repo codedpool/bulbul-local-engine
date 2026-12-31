@@ -135,7 +135,7 @@ pub fn recognizer_config(spec: &LoadSpec, language: Option<&str>) -> Result<Offl
             };
             model.tokens = Some(path("tokens")?);
         }
-        ModelKind::Transducer | ModelKind::ZipformerTransducer | ModelKind::TinyAsr => {
+        ModelKind::Transducer | ModelKind::ZipformerTransducer | ModelKind::TinyAsr | ModelKind::SraVaani => {
             model.transducer = OfflineTransducerModelConfig {
                 encoder: Some(path("encoder")?),
                 decoder: Some(path("decoder")?),
@@ -143,7 +143,7 @@ pub fn recognizer_config(spec: &LoadSpec, language: Option<&str>) -> Result<Offl
             };
             model.tokens = Some(path("tokens")?);
             // NeMo transducers need saying; the others are read from the file.
-            if spec.kind == ModelKind::Transducer {
+            if matches!(spec.kind, ModelKind::Transducer | ModelKind::SraVaani) {
                 model.model_type = Some("nemo_transducer".into());
             }
         }
@@ -266,8 +266,10 @@ pub fn recognizer_config(spec: &LoadSpec, language: Option<&str>) -> Result<Offl
     }
 
     let mut config = OfflineRecognizerConfig { model_config: model, ..Default::default() };
-    if spec.kind == ModelKind::TinyAsr {
-        // The encoder metadata selects the recurrent RNN-T or TDT decoder.
+    if spec.kind == ModelKind::SraVaani {
+        config.feat_config.feature_dim = 128;
+    }
+    if matches!(spec.kind, ModelKind::TinyAsr | ModelKind::SraVaani) {
         config.decoding_method = Some("greedy_search".into());
     }
     Ok(config)

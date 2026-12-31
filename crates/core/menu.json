@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 1798731067,
+  "version": 1798734112,
   "generated": "2026-12-31",
   "models": [
     {
@@ -21,6 +21,12 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27.tar.bz2",
@@ -72,6 +78,11 @@
         "attribution": "(c) NVIDIA, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Converted to ONNX and quantised to int8 by third parties; NVIDIA does not endorse Bulbul.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8.tar.bz2",
@@ -127,6 +138,12 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-tiny/resolve/65176e2deb88badc814a94058666cadccc29b61c",
@@ -172,6 +189,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-base/resolve/bb53ee204431c90d314c1cc08d28d23e5b7927cc",
@@ -217,6 +239,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-small/resolve/8f3c18b358db4d1f2fc1eae49d75cd20989e4309",
@@ -262,6 +289,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2",
@@ -329,6 +361,11 @@
         "attribution": "(c) NVIDIA, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Converted to ONNX and quantised to int8 by third parties; NVIDIA does not endorse Bulbul.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2",
@@ -384,6 +421,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-turbo/resolve/2ca6ff69fc878651b770880507669577ac41c2ff",
@@ -429,6 +471,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2",
@@ -472,6 +519,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/ggml-org/Qwen3-ASR-0.6B-GGUF/resolve/b98bf4381df3b400b929dcaff0dc83b6dafe221b",
@@ -511,6 +563,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/ggml-org/Qwen3-ASR-1.7B-GGUF/resolve/3b2c29585c2180452ccb14d3b6b58127f352400d",
@@ -559,6 +616,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/ggml-org/Voxtral-Mini-3B-2507-GGUF/resolve/20616573013f28229fff61de74359d3eeff61f6a",
@@ -613,6 +675,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/ggml-org/cohere-transcribe-2.0-nano-GGUF/resolve/b136349f147af4160b079e667e00601eda37a4a8",
@@ -667,6 +734,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/ggml-org/cohere-transcribe-2.0-GGUF/resolve/b26fe47af11efd31155c56ae45299a56840fcfb8",
@@ -706,6 +778,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1",
@@ -739,6 +816,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1",
@@ -772,6 +854,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1",
@@ -808,6 +895,11 @@
         "attribution": null,
         "converted": false
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Swift/resolve/cd0d4d013062d542569135460a79025337df1982",
@@ -894,6 +986,11 @@
         "attribution": "(c) Kyutai, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).",
         "converted": false
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "files",
         "base_url": "https://huggingface.co/kyutai/stt-1b-en_fr-trfs/resolve/98aadd47649e7ccb89d1e73a6b62bcb31d38170f",
@@ -960,6 +1057,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-paraformer-zh-2023-09-14.tar.bz2",
@@ -1009,6 +1111,11 @@
         "attribution": "SenseVoiceSmall by FunAudioLLM (Alibaba), under the FunASR Model License.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2",
@@ -1057,6 +1164,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-funasr-nano-int8-2025-12-30.tar.bz2",
@@ -1125,6 +1237,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-fire-red-asr2-zh_en-int8-2026-02-26.tar.bz2",
@@ -1177,6 +1294,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-fire-red-asr2-ctc-zh_en-int8-2026-02-25.tar.bz2",
@@ -1220,6 +1342,12 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02.tar.bz2",
@@ -1268,6 +1396,11 @@
         "attribution": "(c) NVIDIA, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Converted to ONNX and quantised to int8 by third parties; NVIDIA does not endorse Bulbul.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8.tar.bz2",
@@ -1332,6 +1465,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-cohere-transcribe-14-lang-int8-2026-04-01.tar.bz2",
@@ -1388,6 +1526,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-medasr-ctc-en-int8-2025-12-25.tar.bz2",
@@ -1433,6 +1576,11 @@
         "attribution": "(c) NVIDIA, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Converted to ONNX and quantised to int8 by third parties; NVIDIA does not endorse Bulbul.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8.tar.bz2",
@@ -1478,6 +1626,12 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-ctc-small-zh-int8-2025-07-16.tar.bz2",
@@ -1525,6 +1679,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-wenetspeech-yue-u2pp-conformer-ctc-zh-en-cantonese-int8-2025-09-10.tar.bz2",
@@ -1570,6 +1729,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-telespeech-ctc-int8-zh-2024-06-04.tar.bz2",
@@ -1615,6 +1779,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-w2v-bert-ctc-gl-int8-2026-11-20.tar.bz2",
@@ -1660,6 +1829,11 @@
         "attribution": null,
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "source": {
         "type": "archive",
         "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-ja-reazonspeech-2024-08-01.tar.bz2",
@@ -1717,6 +1891,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -1780,6 +1960,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -1843,6 +2028,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -1906,6 +2097,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -1969,6 +2165,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2032,6 +2234,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2095,6 +2302,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2158,6 +2371,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2221,6 +2439,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2284,6 +2508,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2347,6 +2576,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2410,6 +2645,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2473,6 +2713,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2536,6 +2782,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2599,6 +2850,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2662,6 +2919,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2725,6 +2987,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2788,6 +3056,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2851,6 +3124,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2914,6 +3193,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -2977,6 +3261,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3040,6 +3330,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3103,6 +3398,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3166,6 +3467,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3229,6 +3535,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3292,6 +3604,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3355,6 +3672,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3418,6 +3741,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3481,6 +3809,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3544,6 +3878,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3607,6 +3946,12 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3670,6 +4015,11 @@
         "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
         "converted": true
       },
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
       "min_engine": "0.2.0",
       "source": {
         "type": "archive",
@@ -3714,6 +4064,1442 @@
       },
       "download_bytes": 111666846,
       "disk_bytes": 270982349
+    },
+    {
+      "id": "maya-transcribe",
+      "name": "Maya Transcribe (Hindi and Hinglish)",
+      "claims": "Hindi in Devanagari with English words in Latin script.",
+      "backend": "runner",
+      "type": "maya_transcribe",
+      "languages": [
+        "hi",
+        "en"
+      ],
+      "multilingual": true,
+      "experimental": true,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Maya Research",
+        "url": "https://huggingface.co/maya-research/maya-transcribe",
+        "attribution": null,
+        "converted": false
+      },
+      "max_chunk_seconds": 25,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/maya-research/maya-transcribe/resolve/a7acd1a9e0a2476114e7456ef42a71fc3344fdb1",
+        "files": [
+          {
+            "path": "config.json",
+            "size": 2443,
+            "sha256": "181d7d55cd10e4047235281d4e26fd0bd8b300ffe6a5f46240a6b2a998196906"
+          },
+          {
+            "path": "model.safetensors",
+            "size": 1564928088,
+            "sha256": "0f43f529c2b400dc8fac7faa9bc7550e6c0bcc4d72a3d3e6f6c4d4b56da281d7"
+          },
+          {
+            "path": "generation_config.json",
+            "size": 160,
+            "sha256": "53fd03405513a9d6b8781eea1074c52fd0de55f4f2ffc303d128b4a4776dae45"
+          },
+          {
+            "path": "processor_config.json",
+            "size": 487,
+            "sha256": "bc0b230081b44e629dd5b9045b78495615c1831b4b9f4cffe97bd37e82a6156a"
+          },
+          {
+            "path": "tokenizer.json",
+            "size": 11429653,
+            "sha256": "fe1fad59be22a41ee293363fcf95fdedbc7c93f3b49270b1d2e18bd1399a7a05"
+          },
+          {
+            "path": "tokenizer_config.json",
+            "size": 998,
+            "sha256": "945e980986de2ca7768f3326bfdbb4fbea3406f972b8ae0be233089f2b253c11"
+          },
+          {
+            "path": "chat_template.jinja",
+            "size": 1434,
+            "sha256": "f50e6b694fbf4a683206e37869990d68333fe95d285730f084c838a34b0d98c2"
+          },
+          {
+            "path": "LICENSE",
+            "size": 11343,
+            "sha256": "a44a6081c73ad75f0255bb2bb5cab74ef1829565a895a24e53a4f11290ab7655"
+          },
+          {
+            "path": "NOTICE",
+            "size": 676,
+            "sha256": "24c95d88caf5edbab06bf67f89b494235ee11d6c05ec2e8fa947cd5efeb378d7"
+          }
+        ]
+      },
+      "layout": {
+        "config": "config.json"
+      },
+      "download_bytes": 1576375282,
+      "disk_bytes": 1576375282
+    },
+    {
+      "id": "sravaani-1.5-int8",
+      "name": "SraVaani 1.5 (INT8)",
+      "claims": "IISc multilingual speech recognition for Indian languages and dialects. Community NeMo TDT export.",
+      "backend": "sherpa",
+      "type": "sra_vaani",
+      "languages": [
+        "hi",
+        "kn",
+        "ml",
+        "te",
+        "en",
+        "gu",
+        "pa",
+        "or",
+        "bn",
+        "ta",
+        "as",
+        "sa",
+        "ne",
+        "mr",
+        "mai",
+        "kok",
+        "brx",
+        "doi",
+        "mni",
+        "sat",
+        "sd",
+        "ur",
+        "ks"
+      ],
+      "multilingual": true,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "ARTPARK-IISc",
+        "url": "https://huggingface.co/SumanthBolle/SraVaani-1.5-sherpa-onnx-int8",
+        "attribution": "ARTPARK-IISc via SumanthBolle",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/SumanthBolle/SraVaani-1.5-sherpa-onnx-int8/resolve/871128932345eabad1e0510a98e61f3cc154f896",
+        "files": [
+          {
+            "path": "encoder.int8.onnx",
+            "size": 476457212,
+            "sha256": "84ab83dda5fc5ac999635ce9655df38df524b65bd30e594de03e34123943ff6f"
+          },
+          {
+            "path": "decoder.int8.onnx",
+            "size": 13785942,
+            "sha256": "bef88379ff35cc7c886a71c412b10fe8308e86602711cf6c24381b6727015e3e"
+          },
+          {
+            "path": "joiner.int8.onnx",
+            "size": 11630107,
+            "sha256": "9ca7d313aff1c9e6c35b441ee71e0ecd9d8ca5b204c7dc5f25cb959de111c63f"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 294083,
+            "sha256": "c7ec5663275afc974ef21cc412c46e6210befdb42b2a5b54df9fd895451be1a6"
+          },
+          {
+            "path": "LICENSE",
+            "size": 1234,
+            "sha256": "fc29cfab04a1115c1f6a3e76a252a29cd050637665299bf0fb2c334df0fa51d2"
+          }
+        ]
+      },
+      "layout": {
+        "encoder": "encoder.int8.onnx",
+        "decoder": "decoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 502168578,
+      "disk_bytes": 502168578
+    },
+    {
+      "id": "indicconformer-as-int8",
+      "name": "IndicConformer Assamese (INT8)",
+      "claims": "AI4Bharat speech recognition for Assamese. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "as"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "as/model.int8.onnx",
+            "size": 197595509,
+            "sha256": "b8c027e8ab6c9f64417a879b85c61254aefc3557b1875bf793fb5a33abb20426"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "as/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197663114,
+      "disk_bytes": 197663114
+    },
+    {
+      "id": "indicconformer-bn-int8",
+      "name": "IndicConformer Bengali (INT8)",
+      "claims": "AI4Bharat speech recognition for Bengali. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "bn"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "bn/model.int8.onnx",
+            "size": 197595578,
+            "sha256": "e9120a534f69df065314be468bf15579f1b92a4cd8c07ad119b80b69244718a8"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "bn/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197663183,
+      "disk_bytes": 197663183
+    },
+    {
+      "id": "indicconformer-brx-int8",
+      "name": "IndicConformer Bodo (INT8)",
+      "claims": "AI4Bharat speech recognition for Bodo. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "brx"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "brx/model.int8.onnx",
+            "size": 197584960,
+            "sha256": "05e4681819eccb06a39d0481828d52b90619171313ef6d7677db6842d205b177"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "brx/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652565,
+      "disk_bytes": 197652565
+    },
+    {
+      "id": "indicconformer-doi-int8",
+      "name": "IndicConformer Dogri (INT8)",
+      "claims": "AI4Bharat speech recognition for Dogri. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "doi"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "doi/model.int8.onnx",
+            "size": 197584880,
+            "sha256": "cf2031118dcdd3eacb0738e7dd45a749770d276a6217f4e6f56e7175a44f2bbd"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "doi/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652485,
+      "disk_bytes": 197652485
+    },
+    {
+      "id": "indicconformer-gu-int8",
+      "name": "IndicConformer Gujarati (INT8)",
+      "claims": "AI4Bharat speech recognition for Gujarati. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "gu"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "gu/model.int8.onnx",
+            "size": 197595461,
+            "sha256": "822ed7f0b809bbd479275bf91c913d05564b88c0d082bbcba2f37999b88cb598"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "gu/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197663066,
+      "disk_bytes": 197663066
+    },
+    {
+      "id": "indicconformer-hi-int8",
+      "name": "IndicConformer Hindi (INT8)",
+      "claims": "AI4Bharat speech recognition for Hindi. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "hi"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "hi/model.int8.onnx",
+            "size": 197595593,
+            "sha256": "915c71e04dd7e5378a4057fdebb252b3a587188e4e99db6d7ce0909ad5ad05fa"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "hi/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197663198,
+      "disk_bytes": 197663198
+    },
+    {
+      "id": "indicconformer-kn-int8",
+      "name": "IndicConformer Kannada (INT8)",
+      "claims": "AI4Bharat speech recognition for Kannada. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "kn"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "kn/model.int8.onnx",
+            "size": 197595728,
+            "sha256": "b226ce7e4ea35b0dd66991964bd00e011b6b14b0fcdf4f7d1cccd777781c94dc"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "kn/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197663333,
+      "disk_bytes": 197663333
+    },
+    {
+      "id": "indicconformer-kok-int8",
+      "name": "IndicConformer Konkani (INT8)",
+      "claims": "AI4Bharat speech recognition for Konkani. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "kok"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "kok/model.int8.onnx",
+            "size": 197585030,
+            "sha256": "34c952a5817bef09bc118999598fa035b96c5c1900881a2bc438026bf480db07"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "kok/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652635,
+      "disk_bytes": 197652635
+    },
+    {
+      "id": "indicconformer-ks-int8",
+      "name": "IndicConformer Kashmiri (INT8)",
+      "claims": "AI4Bharat speech recognition for Kashmiri. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "ks"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "ks/model.int8.onnx",
+            "size": 197584968,
+            "sha256": "d800d7bc4fd4adda9e1ec5ba3fcceb0539347cbe1b6fdf91deda90cc0bae2a6b"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ks/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652573,
+      "disk_bytes": 197652573
+    },
+    {
+      "id": "indicconformer-mai-int8",
+      "name": "IndicConformer Maithili (INT8)",
+      "claims": "AI4Bharat speech recognition for Maithili. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "mai"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "mai/model.int8.onnx",
+            "size": 197585045,
+            "sha256": "27a6cee11bf20679821aa079e49694c5989ae16c9b7a58ea6f2052f80acff2bd"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "mai/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652650,
+      "disk_bytes": 197652650
+    },
+    {
+      "id": "indicconformer-ml-int8",
+      "name": "IndicConformer Malayalam (INT8)",
+      "claims": "AI4Bharat speech recognition for Malayalam. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "ml"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "ml/model.int8.onnx",
+            "size": 197595555,
+            "sha256": "dcbdfa9f773db910508b40b703cb76c5974e8d4c6f123ea81265b40853c3f0c2"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ml/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197663160,
+      "disk_bytes": 197663160
+    },
+    {
+      "id": "indicconformer-mni-int8",
+      "name": "IndicConformer Manipuri (INT8)",
+      "claims": "AI4Bharat speech recognition for Manipuri. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "mni"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "mni/model.int8.onnx",
+            "size": 197585042,
+            "sha256": "885adb2d6d48ce413e54e37fa88b41bd5eb86c78020f898fd55a554fc04df7ec"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "mni/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652647,
+      "disk_bytes": 197652647
+    },
+    {
+      "id": "indicconformer-mr-int8",
+      "name": "IndicConformer Marathi (INT8)",
+      "claims": "AI4Bharat speech recognition for Marathi. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "mr"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "mr/model.int8.onnx",
+            "size": 197595593,
+            "sha256": "1ea81e55c4b9b12624c9d02a5b9c1b6f7c871c78a55ff52d333f81cb5136eaf2"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "mr/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197663198,
+      "disk_bytes": 197663198
+    },
+    {
+      "id": "indicconformer-ne-int8",
+      "name": "IndicConformer Nepali (INT8)",
+      "claims": "AI4Bharat speech recognition for Nepali. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "ne"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "ne/model.int8.onnx",
+            "size": 197585135,
+            "sha256": "fbbc564e369046fd788d4150192a7e47c4e675346ec3f1b78002937fb3ccfb56"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ne/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652740,
+      "disk_bytes": 197652740
+    },
+    {
+      "id": "indicconformer-or-int8",
+      "name": "IndicConformer Odia (INT8)",
+      "claims": "AI4Bharat speech recognition for Odia. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "or"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "or/model.int8.onnx",
+            "size": 197584928,
+            "sha256": "31730e06bd186bca5c3214003c2a0b5eeb3234d079b5b81aa72547adbe1c9be7"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "or/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652533,
+      "disk_bytes": 197652533
+    },
+    {
+      "id": "indicconformer-pa-int8",
+      "name": "IndicConformer Punjabi (INT8)",
+      "claims": "AI4Bharat speech recognition for Punjabi. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "pa"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "pa/model.int8.onnx",
+            "size": 197595548,
+            "sha256": "ccd02e5ae7e71b6719de517c2819ce570247c1d9e79b3348e76cfd5eb3e5dbbc"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "pa/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197663153,
+      "disk_bytes": 197663153
+    },
+    {
+      "id": "indicconformer-sa-int8",
+      "name": "IndicConformer Sanskrit (INT8)",
+      "claims": "AI4Bharat speech recognition for Sanskrit. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "sa"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "sa/model.int8.onnx",
+            "size": 197585030,
+            "sha256": "08a878cdc31ef93c2a05545dbd0c44c5a95b3884d0754104beed984262a5b981"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "sa/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652635,
+      "disk_bytes": 197652635
+    },
+    {
+      "id": "indicconformer-sat-int8",
+      "name": "IndicConformer Santali (INT8)",
+      "claims": "AI4Bharat speech recognition for Santali. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "sat"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "sat/model.int8.onnx",
+            "size": 197584818,
+            "sha256": "fc22b03c18bf911ce18ca1f7dafe8e5ccf2521f1a8c72596da22117cb8acf147"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "sat/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652423,
+      "disk_bytes": 197652423
+    },
+    {
+      "id": "indicconformer-sd-int8",
+      "name": "IndicConformer Sindhi (INT8)",
+      "claims": "AI4Bharat speech recognition for Sindhi. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "sd"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "sd/model.int8.onnx",
+            "size": 197584945,
+            "sha256": "6529b3ffac5a159696b3fd34dddb6e3bda4f3cb7521307f817e201cdc37d20b3"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "sd/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652550,
+      "disk_bytes": 197652550
+    },
+    {
+      "id": "indicconformer-ta-int8",
+      "name": "IndicConformer Tamil (INT8)",
+      "claims": "AI4Bharat speech recognition for Tamil. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "ta"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "ta/model.int8.onnx",
+            "size": 197595513,
+            "sha256": "abb7b59d706b8d27ba3fb5e5e3db7671c9e1a09bf7bc6122de507c60030e65fb"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ta/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197663118,
+      "disk_bytes": 197663118
+    },
+    {
+      "id": "indicconformer-te-int8",
+      "name": "IndicConformer Telugu (INT8)",
+      "claims": "AI4Bharat speech recognition for Telugu. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "te"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "te/model.int8.onnx",
+            "size": 197595693,
+            "sha256": "710f176e33080f1be84b4f38bb5f33be3f522dcf4f191bf4d5cc89f7a85924f3"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "te/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197663298,
+      "disk_bytes": 197663298
+    },
+    {
+      "id": "indicconformer-ur-int8",
+      "name": "IndicConformer Urdu (INT8)",
+      "claims": "AI4Bharat speech recognition for Urdu. Single-language CTC export.",
+      "backend": "sherpa",
+      "type": "nemo_ctc",
+      "languages": [
+        "ur"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "MIT",
+        "author": "AI4Bharat",
+        "url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx",
+        "attribution": "AI4Bharat via parismitaglobalsolutions",
+        "converted": true
+      },
+      "max_chunk_seconds": 15,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/parismitaglobalsolutions/indicconformer-sherpa-onnx/resolve/9721eb71eea141fae0982cfcdb9dd2e3d4953c4a",
+        "files": [
+          {
+            "path": "ur/model.int8.onnx",
+            "size": 197585089,
+            "sha256": "0239f1c371a38f7623f29a8d7bae79f91f16f58aba45ea67103630dbb425cb07"
+          },
+          {
+            "path": "tokens.txt",
+            "size": 67605,
+            "sha256": "ee60967630213f31951817ac8b402b92ec18cce80718a24a49b388e56672dfb2"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ur/model.int8.onnx",
+        "tokens": "tokens.txt"
+      },
+      "download_bytes": 197652694,
+      "disk_bytes": 197652694
+    },
+    {
+      "id": "whisper-tiny-vaani-hindi-q8",
+      "name": "Whisper Vaani Tiny Hindi (Q8)",
+      "claims": "Quantized Whisper fine-tune for Hindi dictation.",
+      "backend": "whispercpp",
+      "type": "whisper",
+      "languages": [
+        "hi"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "ARTPARK-IISc",
+        "url": "https://huggingface.co/madhushripatil032003/whisper-tiny-vaani-hindi-ggml",
+        "attribution": "ARTPARK-IISc via madhushripatil032003",
+        "converted": true
+      },
+      "max_chunk_seconds": 25,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/madhushripatil032003/whisper-tiny-vaani-hindi-ggml/resolve/d7f1fc1c9a1648a33e89489d2036a3091f968311",
+        "files": [
+          {
+            "path": "ggml-vaani-tiny-hindi-q8_0.bin",
+            "size": 43537450,
+            "sha256": "608b3131ec83707147b63279f8f4f2daf0d2d77b7e9185aa8790ed661d0a60d3"
+          },
+          {
+            "path": "LICENSE",
+            "size": 11358,
+            "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+          },
+          {
+            "path": "LICENSE-WHISPER-MIT",
+            "size": 1067,
+            "sha256": "8379e15bc3cfd503a4ef16834ea1b463e22aa6adb3886a533015761e8b4e0c4a"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ggml-vaani-tiny-hindi-q8_0.bin"
+      },
+      "download_bytes": 43549875,
+      "disk_bytes": 43549875
+    },
+    {
+      "id": "whisper-kannada-base-q8",
+      "name": "Whisper Base Kannada (Q8)",
+      "claims": "Quantized Whisper fine-tune for Kannada dictation.",
+      "backend": "whispercpp",
+      "type": "whisper",
+      "languages": [
+        "kn"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "vasista22",
+        "url": "https://huggingface.co/madhushripatil032003/whisper-kannada-base-ggml",
+        "attribution": "vasista22 via madhushripatil032003",
+        "converted": true
+      },
+      "max_chunk_seconds": 25,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux",
+        "android"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/madhushripatil032003/whisper-kannada-base-ggml/resolve/3454284fd7d19e0cb7c608b925951d266276db26",
+        "files": [
+          {
+            "path": "ggml-vasista-kannada-base-q8_0.bin",
+            "size": 81768585,
+            "sha256": "625054f4d64679aa77ad997f57007ed8f8acc5466ee897fe98208a6993b9b577"
+          },
+          {
+            "path": "LICENSE",
+            "size": 11358,
+            "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+          },
+          {
+            "path": "LICENSE-WHISPER-MIT",
+            "size": 1067,
+            "sha256": "8379e15bc3cfd503a4ef16834ea1b463e22aa6adb3886a533015761e8b4e0c4a"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ggml-vasista-kannada-base-q8_0.bin"
+      },
+      "download_bytes": 81781010,
+      "disk_bytes": 81781010
+    },
+    {
+      "id": "whisper-small-vaani-hindi-q8",
+      "name": "Whisper Vaani Small Hindi (Q8)",
+      "claims": "Quantized Whisper fine-tune for Hindi dictation.",
+      "backend": "whispercpp",
+      "type": "whisper",
+      "languages": [
+        "hi"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "ARTPARK-IISc",
+        "url": "https://huggingface.co/madhushripatil032003/whisper-small-vaani-hindi-ggml",
+        "attribution": "ARTPARK-IISc via madhushripatil032003",
+        "converted": true
+      },
+      "max_chunk_seconds": 25,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/madhushripatil032003/whisper-small-vaani-hindi-ggml/resolve/98d036f15e1411a706c3b1b81aa4820d1b8fe141",
+        "files": [
+          {
+            "path": "ggml-vaani-small-hindi-q8_0.bin",
+            "size": 264464624,
+            "sha256": "4e253918f42673ad704294eeded54dcfdb9961d63c36fe21732c4510036276bd"
+          },
+          {
+            "path": "LICENSE",
+            "size": 11358,
+            "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+          },
+          {
+            "path": "LICENSE-WHISPER-MIT",
+            "size": 1067,
+            "sha256": "8379e15bc3cfd503a4ef16834ea1b463e22aa6adb3886a533015761e8b4e0c4a"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ggml-vaani-small-hindi-q8_0.bin"
+      },
+      "download_bytes": 264477049,
+      "disk_bytes": 264477049
+    },
+    {
+      "id": "whisper-small-vaani-kannada-q8",
+      "name": "Whisper Vaani Small Kannada (Q8)",
+      "claims": "Quantized Whisper fine-tune for Kannada dictation.",
+      "backend": "whispercpp",
+      "type": "whisper",
+      "languages": [
+        "kn"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "ARTPARK-IISc",
+        "url": "https://huggingface.co/madhushripatil032003/whisper-small-vaani-kannada-ggml",
+        "attribution": "ARTPARK-IISc via madhushripatil032003",
+        "converted": true
+      },
+      "max_chunk_seconds": 25,
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "min_engine": "0.2.1",
+      "source": {
+        "type": "files",
+        "base_url": "https://huggingface.co/madhushripatil032003/whisper-small-vaani-kannada-ggml/resolve/c6ed770a743c12fa509b59a9dc3ab940b8d71669",
+        "files": [
+          {
+            "path": "ggml-vaani-small-kannada-q8_0.bin",
+            "size": 264464624,
+            "sha256": "0a9d3c2901b144accb5625b13623f14a4e6e6944c13aa7834d4f2f21a63343c6"
+          },
+          {
+            "path": "LICENSE",
+            "size": 11358,
+            "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+          },
+          {
+            "path": "LICENSE-WHISPER-MIT",
+            "size": 1067,
+            "sha256": "8379e15bc3cfd503a4ef16834ea1b463e22aa6adb3886a533015761e8b4e0c4a"
+          }
+        ]
+      },
+      "layout": {
+        "model": "ggml-vaani-small-kannada-q8_0.bin"
+      },
+      "download_bytes": 264477049,
+      "disk_bytes": 264477049
     }
   ]
 }
