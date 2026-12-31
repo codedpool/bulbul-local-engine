@@ -1,4 +1,4 @@
-# Third-party notices for Bulbul Engine 0.3.1
+# Third-party notices for Bulbul Engine 0.3.2
 
 Bulbul Engine is GPL-3.0-only. Keep LICENSE, this inventory and THIRD_PARTY_LICENSES.txt with distributions. The inventory includes optional downloads, build tools and target-specific dependencies. Check the selected binaries and model terms before bundling them.
 
