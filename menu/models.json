@@ -1,0 +1,272 @@
+{
+  "models": [
+    {
+      "id": "moonshine-tiny-en",
+      "name": "Moonshine tiny (English)",
+      "claims": "Tiny and quick. English only, good for low-end machines.",
+      "backend": "sherpa",
+      "type": "moonshine",
+      "languages": [
+        "en"
+      ],
+      "multilingual": false,
+      "experimental": false,
+      "license": {
+        "spdx": "MIT",
+        "author": "Moonshine AI",
+        "url": "https://opensource.org/license/mit",
+        "attribution": null,
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27.tar.bz2",
+        "keep": "\\.(onnx|ort)$|tokens\\.txt$"
+      },
+      "layout": {
+        "encoder": "encoder_model.ort",
+        "merged_decoder": "decoder_model_merged.ort",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "parakeet-tdt-110m-en",
+      "name": "Parakeet TDT 110M (English)",
+      "claims": "Very fast English on an ordinary CPU.",
+      "backend": "sherpa",
+      "type": "transducer",
+      "languages": [
+        "en"
+      ],
+      "multilingual": false,
+      "experimental": false,
+      "license": {
+        "spdx": "CC-BY-4.0",
+        "author": "NVIDIA",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "(c) NVIDIA, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Converted to ONNX and quantised to int8 by third parties; NVIDIA does not endorse Bulbul.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8.tar.bz2",
+        "keep": "\\.onnx$|tokens\\.txt$"
+      },
+      "layout": {
+        "encoder": "encoder.int8.onnx",
+        "decoder": "decoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "whisper-tiny",
+      "name": "Whisper tiny",
+      "claims": "Very small and multilingual. Accuracy is limited, especially outside English.",
+      "backend": "sherpa",
+      "type": "whisper",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "OpenAI",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "csukuangfj/sherpa-onnx-whisper-tiny",
+        "files": [
+          "tiny-encoder.int8.onnx",
+          "tiny-decoder.int8.onnx",
+          "tiny-tokens.txt"
+        ]
+      },
+      "layout": {
+        "encoder": "tiny-encoder.int8.onnx",
+        "decoder": "tiny-decoder.int8.onnx",
+        "tokens": "tiny-tokens.txt"
+      }
+    },
+    {
+      "id": "whisper-base",
+      "name": "Whisper base",
+      "claims": "Multilingual, a step up in accuracy from tiny.",
+      "backend": "sherpa",
+      "type": "whisper",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "OpenAI",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "csukuangfj/sherpa-onnx-whisper-base",
+        "files": [
+          "base-encoder.int8.onnx",
+          "base-decoder.int8.onnx",
+          "base-tokens.txt"
+        ]
+      },
+      "layout": {
+        "encoder": "base-encoder.int8.onnx",
+        "decoder": "base-decoder.int8.onnx",
+        "tokens": "base-tokens.txt"
+      }
+    },
+    {
+      "id": "whisper-small",
+      "name": "Whisper small",
+      "claims": "Small and multilingual, including Hindi.",
+      "backend": "sherpa",
+      "type": "whisper",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "OpenAI",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "csukuangfj/sherpa-onnx-whisper-small",
+        "files": [
+          "small-encoder.int8.onnx",
+          "small-decoder.int8.onnx",
+          "small-tokens.txt"
+        ]
+      },
+      "layout": {
+        "encoder": "small-encoder.int8.onnx",
+        "decoder": "small-decoder.int8.onnx",
+        "tokens": "small-tokens.txt"
+      }
+    },
+    {
+      "id": "qwen3-asr-0.6b",
+      "name": "Qwen3-ASR 0.6B",
+      "claims": "Strong on Hindi and about 30 languages in a third-party benchmark.",
+      "backend": "sherpa",
+      "type": "qwen3_asr",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Qwen team, Alibaba Cloud",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25.tar.bz2",
+        "keep": ".*"
+      },
+      "layout": {
+        "conv_frontend": "conv_frontend.onnx",
+        "encoder": "encoder.int8.onnx",
+        "decoder": "decoder.int8.onnx",
+        "tokenizer": "tokenizer"
+      }
+    },
+    {
+      "id": "parakeet-tdt-0.6b-v2-en",
+      "name": "Parakeet TDT 0.6B v2 (English)",
+      "claims": "The most accurate English model offered here.",
+      "backend": "sherpa",
+      "type": "transducer",
+      "languages": [
+        "en"
+      ],
+      "multilingual": false,
+      "experimental": false,
+      "license": {
+        "spdx": "CC-BY-4.0",
+        "author": "NVIDIA",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": "(c) NVIDIA, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). Converted to ONNX and quantised to int8 by third parties; NVIDIA does not endorse Bulbul.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8.tar.bz2",
+        "keep": "\\.onnx$|tokens\\.txt$"
+      },
+      "layout": {
+        "encoder": "encoder.int8.onnx",
+        "decoder": "decoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "whisper-large-v3-turbo",
+      "name": "Whisper large-v3 turbo",
+      "claims": "Broad language coverage; the closest match to the cloud model.",
+      "backend": "sherpa",
+      "type": "whisper",
+      "languages": [],
+      "multilingual": true,
+      "experimental": false,
+      "license": {
+        "spdx": "MIT",
+        "author": "OpenAI",
+        "url": "https://opensource.org/license/mit",
+        "attribution": null,
+        "converted": true
+      },
+      "huggingface": {
+        "repo": "csukuangfj/sherpa-onnx-whisper-turbo",
+        "files": [
+          "turbo-encoder.int8.onnx",
+          "turbo-decoder.int8.onnx",
+          "turbo-tokens.txt"
+        ]
+      },
+      "layout": {
+        "encoder": "turbo-encoder.int8.onnx",
+        "decoder": "turbo-decoder.int8.onnx",
+        "tokens": "turbo-tokens.txt"
+      }
+    },
+    {
+      "id": "omnilingual-asr-300m",
+      "name": "Omnilingual ASR 300M",
+      "claims": "Covers about 1,600 languages. Experimental: accuracy varies a lot by language.",
+      "backend": "sherpa",
+      "type": "omnilingual_ctc",
+      "languages": [],
+      "multilingual": true,
+      "experimental": true,
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Meta",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "attribution": null,
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2",
+        "keep": "\\.onnx$|tokens\\.txt$"
+      },
+      "layout": {
+        "model": "model.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    }
+  ]
+}
