@@ -4,6 +4,8 @@ The on-device speech-to-text engine for Bulbul. It offers a menu of speech model
 
 It is under construction and not ready to use.
 
+See the [audit and build record](AUDIT.md) for desktop artifacts, protocol changes and remaining validation.
+
 ## Layout
 
 | Path | What it holds |
