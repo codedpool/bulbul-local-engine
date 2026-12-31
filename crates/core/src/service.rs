@@ -337,6 +337,7 @@ impl Service {
             backend: m.backend.clone(),
             languages: m.languages.clone(),
             multilingual: m.multilingual,
+            supports_hotwords: supports_hotwords(&m.backend, &m.model_type),
             experimental: m.experimental,
             licence: Some(Licence {
                 spdx: m.license.spdx.clone(),
@@ -541,10 +542,10 @@ impl Service {
     }
 
     pub async fn transcribe(&self, id: &str, audio: &Audio, language: Option<&str>) -> Result<Transcript> {
-        self.decode_piece(id, audio, language, true).await
+        self.decode_piece(id, audio, language, &[], true).await
     }
 
-    pub async fn decode_piece(&self, id: &str, audio: &Audio, language: Option<&str>, finished: bool) -> Result<Transcript> {
+    pub async fn decode_piece(&self, id: &str, audio: &Audio, language: Option<&str>, hotwords: &[String], finished: bool) -> Result<Transcript> {
         let model = self.resolve(id)?;
         let menu = self.current_menu();
         let language = language.or_else(|| {
@@ -554,7 +555,10 @@ impl Service {
                 _ => None,
             }
         });
-        self.session.decode_piece(&model, audio, language, finished).await
+        if !hotwords.is_empty() && !supports_hotwords(&model.backend, &model.model_type) {
+            return Err(Error::Unsupported("this model does not support hotwords".into()));
+        }
+        self.session.decode_piece(&model, audio, language, hotwords, finished).await
     }
 
     pub async fn finish_stream(&self) {
@@ -610,6 +614,10 @@ impl Service {
     }
 }
 
+fn supports_hotwords(backend: &str, kind: &str) -> bool {
+    backend == "sherpa" && matches!(kind, "transducer" | "zipformer_transducer")
+}
+
 fn describe_custom(c: &CustomModel) -> MenuEntry {
     let found = c.paths();
     let disk_bytes = found
@@ -623,6 +631,7 @@ fn describe_custom(c: &CustomModel) -> MenuEntry {
         backend: c.backend.clone(),
         languages: Vec::new(),
         multilingual: true,
+        supports_hotwords: supports_hotwords(&c.backend, &c.model_type),
         experimental: false,
         licence: None,
         download_bytes: 0,

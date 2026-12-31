@@ -83,16 +83,16 @@ impl Session {
     /// Transcribes with `model`, loading it first if needed. One dictation at a
     /// time: concurrent calls queue up.
     pub async fn transcribe(&self, model: &InstalledModel, audio: &Audio, language: Option<&str>) -> Result<Transcript> {
-        self.decode_piece(model, audio, language, true).await
+        self.decode_piece(model, audio, language, &[], true).await
     }
 
-    pub async fn decode_piece(&self, model: &InstalledModel, audio: &Audio, language: Option<&str>, finished: bool) -> Result<Transcript> {
+    pub async fn decode_piece(&self, model: &InstalledModel, audio: &Audio, language: Option<&str>, hotwords: &[String], finished: bool) -> Result<Transcript> {
         let mut state = self.state.lock().await;
-        let result = match self.attempt(&mut state, model, audio, language).await {
+        let result = match self.attempt(&mut state, model, audio, language, hotwords).await {
             Err(e) if is_backend_failure(&e) => {
                 self.blame_gpu(&model.backend, state.as_ref().map(|l| l.hardware));
                 *state = None;
-                let retry = self.attempt(&mut state, model, audio, language).await;
+                let retry = self.attempt(&mut state, model, audio, language, hotwords).await;
                 if retry.as_ref().is_err_and(is_backend_failure) {
                     *state = None;
                 }
@@ -163,6 +163,7 @@ impl Session {
         model: &InstalledModel,
         audio: &Audio,
         language: Option<&str>,
+        hotwords: &[String],
     ) -> Result<Transcript> {
         if !has_signal(&audio.samples, audio.sample_rate) {
             return Ok(Transcript { text: String::new(), language: None });
@@ -185,7 +186,7 @@ impl Session {
             };
             let allowed = self.cfg.transcribe_base_timeout
                 + self.cfg.per_audio_second.mul_f64(piece.duration_ms() as f64 / 1000.0);
-            let transcript = tokio::time::timeout(allowed, loaded.backend.transcribe(piece, language))
+            let transcript = tokio::time::timeout(allowed, loaded.backend.transcribe(piece, language, hotwords))
                 .await
                 .map_err(|_| Error::Timeout(format!("transcribing took longer than {} s", allowed.as_secs())))??;
             detected = detected.or(transcript.language);

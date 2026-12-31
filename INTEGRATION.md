@@ -32,6 +32,12 @@ Attach raw mono little-endian float32 samples to transcribe only. Show transcrip
 
 Low memory mode trades reload time for releasing the backend after dictation. Zero idle timeout disables timed unloading. Estimated_weight_mib rounds unpacked file bytes up to MiB and approximates fully resident weights. Actual RAM depends on mapping, runtime, audio length and device. Keep unknown memory_mb values unknown.
 
+## Optional dictionary in 0.3.2
+
+Read `supports_hotwords` from each desktop menu entry. Treat missing as false and explain when the model cannot use a dictionary. On a supported entry, pass a JSON array such as `"hotwords":["Bulbul","New Delhi"]` on `transcribe` or `stream_start`. Omit it for normal decoding. A new live session can use a new dictionary.
+
+The worker supplies tokenized phrases to sherpa in memory. Hotwords bias the decoder and do not guarantee an exact spelling. Switching between greedy and modified beam search reloads the recognizer. Up to 256 entries are accepted, each at most 128 UTF-8 bytes. Avoid empty strings, control characters, slash, colon and the SentencePiece word boundary marker. Unsupported vocabulary can return an error. Never silently retry without the dictionary.
+
 ## Live dictation from 0.3.1
 
 Check engine_version in ready. Older hosts can still handle batch transcription. After load, use one live session per host. Allocate a fresh unsigned stream_id per recording. Each header below is its own frame.

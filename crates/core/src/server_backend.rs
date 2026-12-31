@@ -281,7 +281,10 @@ impl Backend for ServerBackend {
         })
     }
 
-    fn transcribe<'a>(&'a mut self, audio: &'a Audio, language: Option<&'a str>) -> BoxFuture<'a, Result<Transcript>> {
+    fn transcribe<'a>(&'a mut self, audio: &'a Audio, language: Option<&'a str>, hotwords: &'a [String]) -> BoxFuture<'a, Result<Transcript>> {
+        if !hotwords.is_empty() {
+            return Box::pin(async { Err(Error::Unsupported("server does not support hotwords".into())) });
+        }
         Box::pin(async move {
             let running = self.running.as_ref().ok_or(Error::NotLoaded)?;
             self.request(running, audio, language).await

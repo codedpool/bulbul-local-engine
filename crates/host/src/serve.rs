@@ -24,7 +24,7 @@ enum Job {
     Unload,
     Prune,
     Delete(String),
-    Transcribe { sample_rate: u32, language: Option<String>, payload: Vec<u8>, _budget: OwnedSemaphorePermit },
+    Transcribe { sample_rate: u32, language: Option<String>, hotwords: Vec<String>, payload: Vec<u8>, _budget: OwnedSemaphorePermit },
 }
 
 /// Serves until the app closes the pipe or asks to shut down. Returns the
@@ -144,9 +144,9 @@ pub async fn run(data_dir: &Path) -> Result<Writer, Error> {
             Request::Prune => queue(Job::Prune),
             Request::Unload => queue(Job::Unload),
             Request::Delete { model_id } => queue(Job::Delete(model_id)),
-            Request::Transcribe { sample_rate, language } => {
+            Request::Transcribe { sample_rate, language, hotwords } => {
                 match budget.clone().try_acquire_many_owned(payload.len() as u32) {
-                    Ok(_budget) => queue(Job::Transcribe { sample_rate, language, payload, _budget }),
+                    Ok(_budget) => queue(Job::Transcribe { sample_rate, language, hotwords, payload, _budget }),
                     Err(_) => out.error(seq, ErrorKind::Busy, "audio queue full"),
                 }
             }
@@ -218,13 +218,13 @@ async fn run_jobs(service: Arc<Service>, out: Sender, mut queue: mpsc::Receiver<
                 }
                 out.finish(seq, result);
             }
-            Job::Transcribe { sample_rate, language, payload, _budget } => {
+            Job::Transcribe { sample_rate, language, hotwords, payload, _budget } => {
                 let audio = decode_audio(sample_rate, &payload);
                 drop(payload);
                 let result = match (&current, audio) {
                     (None, _) => Err(Error::NotLoaded),
                     (_, Err(e)) => Err(e),
-                    (Some(id), Ok(audio)) => service.transcribe(id, &audio, language.as_deref()).await,
+                    (Some(id), Ok(audio)) => service.decode_piece(id, &audio, language.as_deref(), &hotwords, true).await,
                 };
                 match result {
                     Ok(t) => out.send(seq, &Response::Transcript { text: t.text, language: t.language }),

@@ -22,6 +22,7 @@ pub struct SherpaTranscriber {
     spec: Option<LoadSpec>,
     /// The language the current SenseVoice recognizer was built for.
     built_language: Option<String>,
+    beam: bool,
 }
 
 // Shared language tokens of the multilingual Whisper checkpoints. Sherpa
@@ -47,13 +48,51 @@ const SENSE_VOICE_LANGUAGES: &[&str] = &["zh", "en", "ja", "ko", "yue"];
 const COHERE_LANGUAGES: &[&str] =
     &["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"];
 
+// Sherpa's EncodeHotwords accepts space-separated token pieces beginning
+// with U+2581. Catalog transducers ship tokens.txt without a BPE vocabulary.
+fn encode_hotwords(spec: &LoadSpec, entries: &[String]) -> Result<String> {
+    if !matches!(spec.kind, ModelKind::Transducer | ModelKind::ZipformerTransducer) {
+        return Err(Error::Unsupported("this decoder does not support hotwords".into()));
+    }
+    if entries.len() > 256 || entries.iter().any(|s| s.trim().is_empty() || s.len() > 128
+        || s.contains(['/', ':', '▁']) || s.chars().any(char::is_control)) {
+        return Err(Error::Unsupported("invalid hotwords or dictionary too large".into()));
+    }
+    let path = spec.path("tokens")?;
+    let table = std::fs::read_to_string(path).map_err(|e| Error::Engine(e.to_string()))?;
+    let tokens: std::collections::HashSet<_> = table.lines()
+        .filter_map(|line| line.split_whitespace().next()).filter(|t| !t.starts_with('<')).collect();
+    let mut phrases = Vec::new();
+    for entry in entries {
+        let mut pieces = Vec::new();
+        for word in entry.split_whitespace() {
+            let marked = format!("▁{word}");
+            let mut rest = marked.as_str();
+            while !rest.is_empty() {
+                let piece = rest.char_indices().rev().map(|(i,c)| &rest[..i+c.len_utf8()])
+                    .find_map(|s| tokens.get(s).copied())
+                    .ok_or_else(|| Error::Unsupported("dictionary entry outside model vocabulary".into()))?;
+                pieces.push(piece);
+                rest = &rest[piece.len()..];
+            }
+        }
+        phrases.push(pieces.join(" "));
+    }
+    Ok(phrases.join("/"))
+}
+
 impl SherpaTranscriber {
     pub fn new() -> Self {
-        SherpaTranscriber { recognizer: None, spec: None, built_language: None }
+        SherpaTranscriber { recognizer: None, spec: None, built_language: None, beam: false }
     }
 
-    fn build(spec: &LoadSpec, language: Option<&str>) -> Result<OfflineRecognizer> {
-        let cfg = recognizer_config(spec, language)?;
+    fn build(spec: &LoadSpec, language: Option<&str>, beam: bool) -> Result<OfflineRecognizer> {
+        let mut cfg = recognizer_config(spec, language)?;
+        if beam {
+            cfg.decoding_method = Some("modified_beam_search".into());
+            cfg.max_active_paths = 4;
+            cfg.hotwords_score = 2.0;
+        }
         OfflineRecognizer::create(&cfg).ok_or_else(|| {
             Error::Engine(format!(
                 "the engine couldn't load {}. The model files may be damaged or incomplete.",
@@ -67,7 +106,7 @@ impl Transcriber for SherpaTranscriber {
     fn load(&mut self, spec: &LoadSpec) -> Result<()> {
         // Free the old model first so two big models are never in memory at once.
         self.unload();
-        let recognizer = Self::build(spec, None)?;
+        let recognizer = Self::build(spec, None, false)?;
         self.recognizer = Some(recognizer);
         self.spec = Some(spec.clone());
         self.built_language = None;
@@ -86,17 +125,25 @@ impl Transcriber for SherpaTranscriber {
             opts.language.as_deref()
         };
 
+        let beam = !opts.hotwords.is_empty();
+        let phrases = if beam { encode_hotwords(&spec, &opts.hotwords)? } else { String::new() };
         // SenseVoice takes its language when it's built, so a change of
         // language means rebuilding.
-        if spec.kind == ModelKind::SenseVoice && opts.language != self.built_language {
+        if beam != self.beam || self.recognizer.is_none()
+            || (spec.kind == ModelKind::SenseVoice && opts.language != self.built_language) {
             self.recognizer = None;
-            self.recognizer = Some(Self::build(&spec, language)?);
+            self.recognizer = Some(Self::build(&spec, language, beam)?);
+            self.beam = beam;
             self.built_language = opts.language.clone();
         }
         let recognizer = self.recognizer.as_ref().ok_or(Error::NotLoaded)?;
 
         // The engine has already cut long recordings to the model's limit.
-        let stream = recognizer.create_stream();
+        let stream = if beam {
+            recognizer.create_stream_with_hotwords(&phrases)
+        } else {
+            recognizer.create_stream()
+        };
         match spec.kind {
             // An empty string asks Whisper to detect the language.
             ModelKind::Whisper => stream.set_option("language", language.unwrap_or("")),
@@ -126,6 +173,7 @@ impl Transcriber for SherpaTranscriber {
     fn unload(&mut self) {
         self.recognizer = None;
         self.spec = None;
+        self.beam = false;
         self.built_language = None;
     }
 }
@@ -299,6 +347,16 @@ pub fn recognizer_config(spec: &LoadSpec, language: Option<&str>) -> Result<Offl
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn whisper_falls_back_to_detection_for_app_tags() {
+        for tag in ["hi-Latn", "auto", "en-IN", "", "hinglish", "xx", "en\0"] {
+            assert_eq!(whisper_language(Some(tag)), None);
+        }
+        for tag in ["hi", "en", "kn"] {
+            assert_eq!(whisper_language(Some(tag)), Some(tag));
+        }
+    }
     use std::collections::BTreeMap;
     use std::path::PathBuf;
 

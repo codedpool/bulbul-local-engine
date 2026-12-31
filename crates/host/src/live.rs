@@ -8,6 +8,7 @@ const RATE: usize = 16_000;
 pub struct Live {
     id: u64,
     language: Option<String>,
+    hotwords: Vec<String>,
     detected: Option<String>,
     pending: Vec<f32>,
     stable: String,
@@ -30,6 +31,7 @@ pub async fn handle(
 ) -> Result<Response, Error> {
     if let Request::StreamStart {
         stream_id,
+        hotwords,
         language,
     } = request
     {
@@ -39,6 +41,7 @@ pub async fn handle(
         *slot = Some(Live {
             id: stream_id,
             language,
+            hotwords,
             detected: None,
             pending: Vec::new(),
             stable: String::new(),
@@ -86,7 +89,7 @@ pub async fn handle(
         };
         if bulbul_engine_core::chunk::has_signal(&audio.samples, audio.sample_rate) {
             let result = service
-                .decode_piece(model, &audio, s.language.as_deref(), false)
+                .decode_piece(model, &audio, s.language.as_deref(), &s.hotwords, false)
                 .await;
             let t = match result {
                 Ok(t) => t,

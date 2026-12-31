@@ -59,9 +59,11 @@ pub enum Request {
     Transcribe {
         sample_rate: u32,
         #[serde(default)]
+        hotwords: Vec<String>,
+        #[serde(default)]
         language: Option<String>,
     },
-    StreamStart { stream_id: u64, #[serde(default)] language: Option<String> },
+    StreamStart { stream_id: u64, #[serde(default)] hotwords: Vec<String>, #[serde(default)] language: Option<String> },
     /// Up to one second of 16 kHz mono float32 PCM.
     StreamAudio { stream_id: u64 },
     StreamFinish { stream_id: u64 },
@@ -171,6 +173,8 @@ pub struct MenuEntry {
     #[serde(default)]
     pub multilingual: bool,
     #[serde(default)]
+    pub supports_hotwords: bool,
+    #[serde(default)]
     pub experimental: bool,
     #[serde(default)]
     pub licence: Option<Licence>,
@@ -230,6 +234,14 @@ pub fn decode_response(json: &[u8]) -> Result<(u64, Response), FrameError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dictionary_is_optional_for_batch_and_live_requests() {
+        let (_, batch) = decode_request(br#"{"type":"transcribe","sample_rate":16000}"#).unwrap();
+        assert!(matches!(batch, Request::Transcribe { hotwords, .. } if hotwords.is_empty()));
+        let (_, live) = decode_request(br#"{"type":"stream_start","stream_id":1,"hotwords":["Phoebe"]}"#).unwrap();
+        assert!(matches!(live, Request::StreamStart { hotwords, .. } if hotwords == ["Phoebe"]));
+    }
 
     #[test]
     fn requests_carry_their_sequence_number() {

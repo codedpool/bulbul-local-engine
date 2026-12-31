@@ -65,7 +65,7 @@ dependencies = [
 
 [[package]]
 name = "bulbul-engine"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "bulbul-engine-core",
  "bulbul-engine-protocol",
@@ -74,7 +74,7 @@ dependencies = [
 
 [[package]]
 name = "bulbul-engine-backend-sherpa"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "bulbul-engine-core",
  "sherpa-onnx",
@@ -82,7 +82,7 @@ dependencies = [
 
 [[package]]
 name = "bulbul-engine-core"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "base64 0.22.1",
  "bulbul-engine-protocol",
@@ -104,7 +104,7 @@ dependencies = [
 
 [[package]]
 name = "bulbul-engine-protocol"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "serde",
  "serde_json",
