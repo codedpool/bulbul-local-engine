@@ -11,6 +11,8 @@ pub mod backend;
 pub mod chunk;
 #[cfg(feature = "client")]
 pub mod client;
+#[cfg(feature = "download")]
+pub mod components;
 pub mod custom;
 #[cfg(feature = "download")]
 pub mod download;
