@@ -8,7 +8,7 @@
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 
 use crate::error::{Error, Result};
-use crate::protocol::{
+use crate::worker_protocol::{
     decode_json, encode_frame, parse_header, samples_to_bytes, Request, Response, PROTOCOL_VERSION,
 };
 use crate::transcriber::{Audio, LoadSpec, Transcript};
@@ -121,7 +121,7 @@ fn gone(e: std::io::Error) -> Error {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::protocol::{write_frame, Request as Req};
+    use crate::worker_protocol::{write_frame, Request as Req};
     use tokio::io::duplex;
 
     /// An in-process stand-in for the worker, speaking the real protocol over
@@ -182,7 +182,7 @@ mod tests {
     fn spec() -> LoadSpec {
         LoadSpec {
             model_id: "m".into(),
-            kind: crate::catalog::ModelKind::Whisper,
+            kind: crate::menu::ModelKind::Whisper,
             paths: Default::default(),
             num_threads: None,
         }

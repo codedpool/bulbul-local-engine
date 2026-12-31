@@ -23,7 +23,7 @@ use std::time::{Duration, Instant};
 use sha2::{Digest, Sha256};
 use tokio::io::AsyncWriteExt;
 
-use crate::catalog::{ModelEntry, RemoteFile, Source};
+use crate::menu::{ModelEntry, RemoteFile, Source};
 use crate::error::{Error, Result};
 use crate::store::{Status, Store};
 
@@ -530,7 +530,7 @@ fn unpack_tar_bz2(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::catalog::{ArchiveFormat, License, ModelKind};
+    use crate::menu::{ArchiveFormat, License};
     use crate::test_server::{serve, Behaviour};
     use std::collections::{BTreeMap, HashMap};
     use std::sync::Mutex;
@@ -563,8 +563,13 @@ mod tests {
         ModelEntry {
             id: "tiny".into(),
             name: "Tiny".into(),
-            summary: "x".into(),
-            kind: ModelKind::Whisper,
+            claims: "x".into(),
+            backend: "sherpa".into(),
+            model_type: "whisper".into(),
+            memory_mb: None,
+            max_chunk_seconds: None,
+            platforms: Vec::new(),
+            min_engine: None,
             languages: vec![],
             multilingual: true,
             experimental: false,
@@ -818,8 +823,13 @@ mod tests {
         ModelEntry {
             id: "packed".into(),
             name: "Packed".into(),
-            summary: "x".into(),
-            kind: ModelKind::Transducer,
+            claims: "x".into(),
+            backend: "sherpa".into(),
+            model_type: "whisper".into(),
+            memory_mb: None,
+            max_chunk_seconds: None,
+            platforms: Vec::new(),
+            min_engine: None,
             languages: vec![],
             multilingual: false,
             experimental: false,

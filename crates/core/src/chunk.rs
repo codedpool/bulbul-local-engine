@@ -8,7 +8,7 @@
 //! cut is placed at the *quietest* moment near the limit rather than at an
 //! arbitrary sample, so words are rarely split in half.
 
-use crate::catalog::ModelKind;
+use crate::menu::ModelKind;
 
 /// Frame length used to measure how quiet a stretch of audio is.
 const FRAME_MS: u32 = 20;

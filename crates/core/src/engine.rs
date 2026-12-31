@@ -24,10 +24,10 @@ use base64::Engine as _;
 use serde::{Deserialize, Serialize};
 use sha2::Digest;
 
-use crate::catalog::RemoteFile;
+use crate::menu::RemoteFile;
 use crate::download::{hex, CancelToken, HashWriter, Installer, Phase, Progress, ProgressFn};
 use crate::error::{Error, Result};
-use crate::protocol::PROTOCOL_VERSION;
+use crate::worker_protocol::PROTOCOL_VERSION;
 
 pub const MANIFEST_SCHEMA: u32 = 1;
 
@@ -60,13 +60,13 @@ pub struct EngineAsset {
 impl EngineManifest {
     pub fn parse(bytes: &[u8]) -> Result<EngineManifest> {
         let m: EngineManifest = serde_json::from_slice(bytes)
-            .map_err(|e| Error::InvalidCatalog(format!("the engine manifest isn't valid: {e}")))?;
+            .map_err(|e| Error::InvalidMenu(format!("the engine manifest isn't valid: {e}")))?;
         m.validate()?;
         Ok(m)
     }
 
     pub fn validate(&self) -> Result<()> {
-        let bad = |m: String| Err(Error::InvalidCatalog(format!("engine manifest: {m}")));
+        let bad = |m: String| Err(Error::InvalidMenu(format!("engine manifest: {m}")));
         if self.schema != MANIFEST_SCHEMA {
             return bad(format!("schema {} isn't supported", self.schema));
         }

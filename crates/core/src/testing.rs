@@ -59,7 +59,7 @@ impl Transcriber for FakeTranscriber {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::catalog::{Catalog, ModelKind};
+    use crate::menu::{Menu, ModelKind};
     use std::collections::BTreeMap;
 
     fn audio() -> Audio {
@@ -72,7 +72,7 @@ mod tests {
 
     #[test]
     fn follows_the_load_transcribe_unload_lifecycle() {
-        let cat = Catalog::bundled().unwrap();
+        let cat = Menu::bundled().unwrap();
         let entry = &cat.models[0];
         let mut t = FakeTranscriber::replying("hello there");
         let spec = spec(&entry.id);

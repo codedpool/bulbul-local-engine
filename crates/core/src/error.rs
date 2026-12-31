@@ -7,8 +7,8 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    #[error("the model catalog is invalid: {0}")]
-    InvalidCatalog(String),
+    #[error("the model menu is invalid: {0}")]
+    InvalidMenu(String),
 
     #[error("unknown model \"{0}\"")]
     UnknownModel(String),
@@ -44,10 +44,10 @@ pub enum Error {
     #[error("couldn't unpack the download: {0}")]
     Archive(String),
 
-    #[error("the speech worker stopped unexpectedly: {0}")]
+    #[error("the speech backend stopped unexpectedly: {0}")]
     WorkerGone(String),
 
-    #[error("the speech worker took too long: {0}")]
+    #[error("the speech backend took too long: {0}")]
     Timeout(String),
 
     #[error("the audio can't be used: {0}")]
@@ -55,6 +55,12 @@ pub enum Error {
 
     #[error("the speech engine failed: {0}")]
     Engine(String),
+}
+
+impl From<bulbul_engine_protocol::frame::FrameError> for Error {
+    fn from(e: bulbul_engine_protocol::frame::FrameError) -> Self {
+        Error::Engine(e.to_string())
+    }
 }
 
 impl Error {

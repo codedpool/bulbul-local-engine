@@ -12,7 +12,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::catalog::{is_safe_id, ModelEntry};
+use crate::menu::{is_safe_id, ModelEntry};
 use crate::error::{Error, Result};
 
 /// Written into a model's folder after its files were downloaded and verified.
@@ -56,7 +56,7 @@ impl Store {
         let rel = entry
             .layout
             .get(role)
-            .ok_or_else(|| Error::InvalidCatalog(format!("{} has no \"{role}\" file", entry.id)))?;
+            .ok_or_else(|| Error::InvalidMenu(format!("{} has no \"{role}\" file", entry.id)))?;
         Ok(self.model_dir(&entry.id)?.join(rel))
     }
 
@@ -126,7 +126,7 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::catalog::{License, ModelKind, RemoteFile, Source};
+    use crate::menu::{License, RemoteFile, Source};
     use std::collections::BTreeMap;
 
     const H: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
@@ -135,8 +135,13 @@ mod tests {
         ModelEntry {
             id: "tiny".into(),
             name: "Tiny".into(),
-            summary: "x".into(),
-            kind: ModelKind::Whisper,
+            claims: "x".into(),
+            backend: "sherpa".into(),
+            model_type: "nemo_ctc".into(),
+            memory_mb: None,
+            max_chunk_seconds: None,
+            platforms: Vec::new(),
+            min_engine: None,
             languages: vec![],
             multilingual: true,
             experimental: false,
@@ -268,7 +273,7 @@ mod tests {
             url: "https://example.com/a.tar.bz2".into(),
             size: 99,
             sha256: H.into(),
-            format: crate::catalog::ArchiveFormat::TarBz2,
+            format: crate::menu::ArchiveFormat::TarBz2,
             strip_prefix: None,
             files: e.files().to_vec(),
         };

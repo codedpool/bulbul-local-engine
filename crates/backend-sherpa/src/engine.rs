@@ -3,7 +3,6 @@
 
 //! The sherpa-onnx engine behind the [`Transcriber`] trait.
 
-use bulbul_engine_core::chunk::{max_chunk_seconds, split_at_quiet_points};
 use bulbul_engine_core::{
     Audio, Error, LoadSpec, ModelKind, Result, TranscribeOptions, Transcriber, Transcript,
 };
@@ -63,20 +62,12 @@ impl Transcriber for SherpaTranscriber {
         }
         let recognizer = self.recognizer.as_ref().ok_or(Error::NotLoaded)?;
 
-        let max = max_chunk_seconds(spec.kind);
-        let mut parts: Vec<String> = Vec::new();
-        for piece in split_at_quiet_points(&audio.samples, audio.sample_rate, max) {
-            let stream = recognizer.create_stream();
-            stream.accept_waveform(audio.sample_rate as i32, piece);
-            recognizer.decode(&stream);
-            if let Some(r) = stream.get_result() {
-                let t = r.text.trim();
-                if !t.is_empty() {
-                    parts.push(t.to_string());
-                }
-            }
-        }
-        Ok(Transcript { text: parts.join(" "), language: opts.language.clone() })
+        // The engine has already cut long recordings to the model's limit.
+        let stream = recognizer.create_stream();
+        stream.accept_waveform(audio.sample_rate as i32, &audio.samples);
+        recognizer.decode(&stream);
+        let text = stream.get_result().map(|r| r.text.trim().to_string()).unwrap_or_default();
+        Ok(Transcript { text, language: opts.language.clone() })
     }
 
     fn unload(&mut self) {

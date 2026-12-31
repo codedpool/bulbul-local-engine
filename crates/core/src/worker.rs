@@ -10,7 +10,7 @@
 use std::io::{Read, Write};
 
 use crate::error::{Error, Result};
-use crate::protocol::{
+use crate::worker_protocol::{
     bytes_to_samples, decode_json, read_frame, write_frame, Request, Response, PROTOCOL_VERSION,
 };
 use crate::transcriber::{Audio, LoadSpec, TranscribeOptions, Transcriber};
@@ -108,8 +108,8 @@ pub fn serve<R: Read, W: Write, T: Transcriber>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::catalog::ModelKind;
-    use crate::protocol::{encode_frame, samples_to_bytes};
+    use crate::menu::ModelKind;
+    use crate::worker_protocol::{encode_frame, samples_to_bytes};
     use crate::testing::FakeTranscriber;
     use std::collections::BTreeMap;
     use std::io::Cursor;

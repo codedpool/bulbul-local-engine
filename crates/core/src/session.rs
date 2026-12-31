@@ -1,0 +1,214 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Romanch Roshan Singh
+
+//! Runs the selected model for the app.
+//!
+//! A backend is started the first time it's needed and kept for later
+//! dictations. This reloads when the model changes, retries once after a crash
+//! or hang, moves from GPU to CPU if the GPU is at fault, and drops the backend
+//! after a quiet spell so the model's memory goes back to the computer.
+
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use tokio::sync::Mutex;
+
+use crate::backend::{Backend, Backends, Hardware, InstalledModel};
+use crate::chunk::split_at_quiet_points;
+use crate::error::{Error, Result};
+use crate::transcriber::{Audio, Transcript};
+
+#[derive(Debug, Clone)]
+pub struct SessionConfig {
+    /// Drop the backend after this long without a dictation. Zero never.
+    pub idle_unload: Duration,
+    /// Loading a large model can take a while on a slow disk.
+    pub load_timeout: Duration,
+    /// Time allowed for a transcription: this plus `per_audio_second` for
+    /// every second of audio.
+    pub transcribe_base_timeout: Duration,
+    pub per_audio_second: Duration,
+}
+
+impl Default for SessionConfig {
+    fn default() -> Self {
+        SessionConfig {
+            idle_unload: Duration::from_secs(300),
+            load_timeout: Duration::from_secs(180),
+            transcribe_base_timeout: Duration::from_secs(60),
+            per_audio_second: Duration::from_secs(4),
+        }
+    }
+}
+
+struct Loaded {
+    backend: Box<dyn Backend>,
+    model: InstalledModel,
+    hardware: Hardware,
+    last_used: Instant,
+}
+
+pub struct Session {
+    backends: Arc<dyn Backends>,
+    cfg: SessionConfig,
+    /// Held apart from `cfg` so a settings change applies at once.
+    idle_ms: AtomicU64,
+    use_gpu: AtomicBool,
+    /// Set when the GPU has crashed or hung; stays set for this run.
+    gpu_failed: AtomicBool,
+    state: Mutex<Option<Loaded>>,
+}
+
+impl Session {
+    pub fn new(backends: Arc<dyn Backends>, cfg: SessionConfig) -> Arc<Self> {
+        let idle_ms = AtomicU64::new(cfg.idle_unload.as_millis() as u64);
+        Arc::new(Session {
+            backends,
+            cfg,
+            idle_ms,
+            use_gpu: AtomicBool::new(true),
+            gpu_failed: AtomicBool::new(false),
+            state: Mutex::new(None),
+        })
+    }
+
+    /// Loads `model` if it isn't already loaded.
+    pub async fn load(&self, model: &InstalledModel) -> Result<()> {
+        let mut state = self.state.lock().await;
+        self.ensure(&mut state, model).await
+    }
+
+    /// Transcribes with `model`, loading it first if needed. One dictation at a
+    /// time: concurrent calls queue up.
+    pub async fn transcribe(&self, model: &InstalledModel, audio: &Audio, language: Option<&str>) -> Result<Transcript> {
+        let mut state = self.state.lock().await;
+        match self.attempt(&mut state, model, audio, language).await {
+            Err(e) if is_backend_failure(&e) => {
+                self.blame_gpu(state.as_ref().map(|l| l.hardware));
+                *state = None;
+                let retry = self.attempt(&mut state, model, audio, language).await;
+                if retry.as_ref().is_err_and(is_backend_failure) {
+                    *state = None;
+                }
+                retry
+            }
+            other => other,
+        }
+    }
+
+    async fn ensure(&self, state: &mut Option<Loaded>, model: &InstalledModel) -> Result<()> {
+        if state.as_ref().is_some_and(|l| &l.model == model) {
+            return Ok(());
+        }
+        // Free the old model first so two are never in memory at once.
+        *state = None;
+        loop {
+            let mut backend = self.backends.create(&model.backend)?;
+            let hardware = self.hardware(backend.as_ref());
+            let loading = tokio::time::timeout(self.cfg.load_timeout, backend.load(model, hardware)).await;
+            let result = loading
+                .unwrap_or_else(|_| Err(Error::Timeout(format!("loading {} took too long", model.id))));
+            match result {
+                Ok(()) => {
+                    *state = Some(Loaded { backend, model: model.clone(), hardware, last_used: Instant::now() });
+                    return Ok(());
+                }
+                Err(e) if hardware == Hardware::Gpu && is_backend_failure(&e) => {
+                    self.gpu_failed.store(true, Ordering::Relaxed);
+                }
+                Err(e) => return Err(e),
+            }
+        }
+    }
+
+    async fn attempt(
+        &self,
+        state: &mut Option<Loaded>,
+        model: &InstalledModel,
+        audio: &Audio,
+        language: Option<&str>,
+    ) -> Result<Transcript> {
+        self.ensure(state, model).await?;
+        let loaded = state.as_mut().ok_or(Error::NotLoaded)?;
+
+        let mut parts: Vec<String> = Vec::new();
+        let mut detected = None;
+        for piece in split_at_quiet_points(&audio.samples, audio.sample_rate, model.max_chunk_seconds) {
+            let piece = Audio { sample_rate: audio.sample_rate, samples: piece.to_vec() };
+            let allowed = self.cfg.transcribe_base_timeout
+                + self.cfg.per_audio_second.mul_f64(piece.duration_ms() as f64 / 1000.0);
+            let transcript = tokio::time::timeout(allowed, loaded.backend.transcribe(&piece, language))
+                .await
+                .map_err(|_| Error::Timeout(format!("transcribing took longer than {} s", allowed.as_secs())))??;
+            detected = detected.or(transcript.language);
+            let text = clean_output(&transcript.text);
+            if !text.is_empty() {
+                parts.push(text);
+            }
+            loaded.last_used = Instant::now();
+        }
+        loaded.last_used = Instant::now();
+        Ok(Transcript { text: parts.join(" "), language: detected })
+    }
+
+    fn hardware(&self, backend: &dyn Backend) -> Hardware {
+        let gpu = backend.uses_gpu()
+            && self.use_gpu.load(Ordering::Relaxed)
+            && !self.gpu_failed.load(Ordering::Relaxed);
+        if gpu { Hardware::Gpu } else { Hardware::Cpu }
+    }
+
+    fn blame_gpu(&self, hardware: Option<Hardware>) {
+        if hardware == Some(Hardware::Gpu) {
+            self.gpu_failed.store(true, Ordering::Relaxed);
+        }
+    }
+
+    /// Drops the backend, returning all its memory.
+    pub async fn unload(&self) {
+        *self.state.lock().await = None;
+    }
+
+    pub async fn loaded_model(&self) -> Option<String> {
+        self.state.lock().await.as_ref().map(|l| l.model.id.clone())
+    }
+
+    /// Zero keeps the model loaded.
+    pub fn set_idle_unload(&self, idle: Duration) {
+        self.idle_ms.store(idle.as_millis() as u64, Ordering::Relaxed);
+    }
+
+    pub fn set_use_gpu(&self, use_gpu: bool) {
+        self.use_gpu.store(use_gpu, Ordering::Relaxed);
+    }
+
+    /// Background task that unloads after the idle time of quiet.
+    pub fn spawn_idle_reaper(self: &Arc<Self>) -> tokio::task::JoinHandle<()> {
+        let this = Arc::downgrade(self);
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(Duration::from_secs(5)).await;
+                let Some(session) = this.upgrade() else { return };
+                let idle = Duration::from_millis(session.idle_ms.load(Ordering::Relaxed));
+                if idle.is_zero() {
+                    continue;
+                }
+                // Never queue behind a dictation in progress.
+                let Ok(mut state) = session.state.try_lock() else { continue };
+                if state.as_ref().is_some_and(|l| l.last_used.elapsed() >= idle) {
+                    *state = None;
+                }
+            }
+        })
+    }
+}
+
+fn is_backend_failure(e: &Error) -> bool {
+    matches!(e, Error::WorkerGone(_) | Error::Timeout(_))
+}
+
+/// One line, single spaces, no stray edges. Wording is never changed.
+pub fn clean_output(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}

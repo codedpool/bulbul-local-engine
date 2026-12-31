@@ -12,7 +12,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use crate::catalog::ModelKind;
+use crate::menu::ModelKind;
 use crate::error::{Error, Result};
 use crate::transcriber::LoadSpec;
 

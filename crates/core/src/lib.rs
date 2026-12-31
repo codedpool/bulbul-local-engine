@@ -1,42 +1,40 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (c) 2026 Romanch Roshan Singh
 
-//! On-device speech-to-text for Bulbul.
-//!
-//! This crate knows *which* models exist ([`catalog`]), *where* the user's
-//! copies live and whether they're complete ([`store`]), and *how to talk to
-//! an engine* ([`transcriber`]). It does not link a speech engine itself: the
-//! engine runs in a separate worker program so a crash there can't take the
-//! app down, and so the main app never carries its native code.
-//!
-//! No Tauri and no Bulbul types here, so the crate can move out of the
-//! repository later without changes.
+//! The heart of the Bulbul engine: which models exist ([`menu`]), where the
+//! user's copies live ([`store`]), how they are downloaded, and how a backend
+//! runs them ([`session`]). No speech engine is linked here: every backend is
+//! a separate program.
 
-pub mod catalog;
+#[cfg(feature = "client")]
+pub mod backend;
 pub mod chunk;
-pub mod custom;
 #[cfg(feature = "client")]
 pub mod client;
+pub mod custom;
 #[cfg(feature = "download")]
 pub mod download;
 #[cfg(feature = "download")]
 pub mod engine;
 pub mod error;
-pub mod protocol;
-pub mod store;
+pub mod menu;
 #[cfg(feature = "client")]
-pub mod supervisor;
+pub mod process;
+#[cfg(feature = "client")]
+pub mod session;
+pub mod store;
 pub mod testing;
 #[cfg(all(test, feature = "download"))]
 mod test_server;
 pub mod transcriber;
 pub mod worker;
+#[cfg(feature = "client")]
+pub mod worker_backend;
+pub mod worker_protocol;
 
-pub use catalog::{ArchiveFormat, Catalog, License, ModelEntry, ModelKind, RemoteFile, Source};
 #[cfg(feature = "download")]
 pub use download::{CancelToken, Installer, Phase, Progress, ProgressFn};
-#[cfg(feature = "client")]
-pub use supervisor::{Launcher, ProcessLauncher, Supervisor, SupervisorConfig};
 pub use error::{Error, Result};
+pub use menu::{ArchiveFormat, License, Menu, ModelEntry, ModelKind, RemoteFile, Source};
 pub use store::{Status, Store};
 pub use transcriber::{Audio, LoadSpec, TranscribeOptions, Transcriber, Transcript};

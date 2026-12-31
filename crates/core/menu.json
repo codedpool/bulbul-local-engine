@@ -1,12 +1,14 @@
 {
   "schema": 1,
+  "version": 1,
   "generated": "2026-11-13",
   "models": [
     {
       "id": "moonshine-tiny-en",
       "name": "Moonshine tiny (English)",
-      "summary": "Tiny and quick. English only, good for low-end machines.",
-      "kind": "moonshine",
+      "claims": "Tiny and quick. English only, good for low-end machines.",
+      "backend": "sherpa",
+      "type": "moonshine",
       "languages": [
         "en"
       ],
@@ -55,8 +57,9 @@
     {
       "id": "parakeet-tdt-110m-en",
       "name": "Parakeet TDT 110M (English)",
-      "summary": "Very fast English on an ordinary CPU.",
-      "kind": "transducer",
+      "claims": "Very fast English on an ordinary CPU.",
+      "backend": "sherpa",
+      "type": "transducer",
       "languages": [
         "en"
       ],
@@ -111,8 +114,9 @@
     {
       "id": "whisper-tiny",
       "name": "Whisper tiny",
-      "summary": "Very small and multilingual. Accuracy is limited, especially outside English.",
-      "kind": "whisper",
+      "claims": "Very small and multilingual. Accuracy is limited, especially outside English.",
+      "backend": "sherpa",
+      "type": "whisper",
       "languages": [],
       "multilingual": true,
       "experimental": false,
@@ -155,8 +159,9 @@
     {
       "id": "whisper-base",
       "name": "Whisper base",
-      "summary": "Multilingual, a step up in accuracy from tiny.",
-      "kind": "whisper",
+      "claims": "Multilingual, a step up in accuracy from tiny.",
+      "backend": "sherpa",
+      "type": "whisper",
       "languages": [],
       "multilingual": true,
       "experimental": false,
@@ -199,8 +204,9 @@
     {
       "id": "whisper-small",
       "name": "Whisper small",
-      "summary": "Small and multilingual, including Hindi.",
-      "kind": "whisper",
+      "claims": "Small and multilingual, including Hindi.",
+      "backend": "sherpa",
+      "type": "whisper",
       "languages": [],
       "multilingual": true,
       "experimental": false,
@@ -243,8 +249,9 @@
     {
       "id": "qwen3-asr-0.6b",
       "name": "Qwen3-ASR 0.6B",
-      "summary": "Strong on Hindi and about 30 languages in a third-party benchmark.",
-      "kind": "qwen3_asr",
+      "claims": "Strong on Hindi and about 30 languages in a third-party benchmark.",
+      "backend": "sherpa",
+      "type": "qwen3_asr",
       "languages": [],
       "multilingual": true,
       "experimental": false,
@@ -307,8 +314,9 @@
     {
       "id": "parakeet-tdt-0.6b-v2-en",
       "name": "Parakeet TDT 0.6B v2 (English)",
-      "summary": "The most accurate English model offered here.",
-      "kind": "transducer",
+      "claims": "The most accurate English model offered here.",
+      "backend": "sherpa",
+      "type": "transducer",
       "languages": [
         "en"
       ],
@@ -363,8 +371,9 @@
     {
       "id": "whisper-large-v3-turbo",
       "name": "Whisper large-v3 turbo",
-      "summary": "Broad language coverage; the closest match to the cloud model.",
-      "kind": "whisper",
+      "claims": "Broad language coverage; the closest match to the cloud model.",
+      "backend": "sherpa",
+      "type": "whisper",
       "languages": [],
       "multilingual": true,
       "experimental": false,
@@ -407,8 +416,9 @@
     {
       "id": "omnilingual-asr-300m",
       "name": "Omnilingual ASR 300M",
-      "summary": "Covers about 1,600 languages. Experimental: accuracy varies a lot by language.",
-      "kind": "omnilingual_ctc",
+      "claims": "Covers about 1,600 languages. Experimental: accuracy varies a lot by language.",
+      "backend": "sherpa",
+      "type": "omnilingual_ctc",
       "languages": [],
       "multilingual": true,
       "experimental": true,

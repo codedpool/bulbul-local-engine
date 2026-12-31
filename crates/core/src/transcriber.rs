@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use crate::catalog::{ModelEntry, ModelKind};
+use crate::menu::{ModelEntry, ModelKind};
 use crate::error::{Error, Result};
 use crate::store::Store;
 
@@ -85,7 +85,7 @@ impl Audio {
 /// program never needs one.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LoadSpec {
-    /// Catalog id, for reporting.
+    /// Menu id, for reporting.
     pub model_id: String,
     pub kind: ModelKind,
     /// Role (`encoder`, `tokens`, ...) to absolute path.
@@ -101,7 +101,9 @@ impl LoadSpec {
         for role in entry.layout.keys() {
             paths.insert(role.clone(), store.path_for(entry, role)?);
         }
-        Ok(LoadSpec { model_id: entry.id.clone(), kind: entry.kind, paths, num_threads })
+        let kind = ModelKind::parse(&entry.model_type)
+            .ok_or_else(|| Error::Engine(format!("this engine can't run {} models yet", entry.model_type)))?;
+        Ok(LoadSpec { model_id: entry.id.clone(), kind, paths, num_threads })
     }
 
     /// The path for `role`, or a clear error if the spec doesn't have it.
@@ -131,7 +133,7 @@ pub trait Transcriber: Send {
     /// Loads the model described by `spec`, replacing any model already loaded.
     fn load(&mut self, spec: &LoadSpec) -> Result<()>;
 
-    /// Catalog id of the loaded model, if any.
+    /// Menu id of the loaded model, if any.
     fn loaded_model(&self) -> Option<&str>;
 
     fn transcribe(&mut self, audio: &Audio, opts: &TranscribeOptions) -> Result<Transcript>;

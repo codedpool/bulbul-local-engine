@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (c) 2026 Romanch Roshan Singh
 
-//! Bulbul's on-device speech worker.
+//! The sherpa-onnx backend: a worker program the engine starts.
 //!
 //! It reads framed requests on stdin and answers on stdout (see
-//! `bulbul_engine_core::protocol`). Logging goes to stderr only: stdout belongs
+//! `bulbul_engine_core::worker_protocol`). Logging goes to stderr only: stdout belongs
 //! to the protocol. It never opens the network, reads settings, or sees an API
 //! key; it is handed model file paths and audio, and returns text.
 //!
@@ -12,7 +12,7 @@
 
 mod engine;
 
-use bulbul_engine_core::protocol::PROTOCOL_VERSION;
+use bulbul_engine_core::worker_protocol::PROTOCOL_VERSION;
 
 const ENGINE: &str = "sherpa-onnx 2.0.1";
 

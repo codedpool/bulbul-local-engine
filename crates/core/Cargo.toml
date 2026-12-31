@@ -6,9 +6,8 @@ license.workspace = true
 description = "Model list, downloads, storage and backend supervision for the Bulbul engine"
 publish.workspace = true
 
-# Deliberately free of Tauri and of Bulbul's own types so it can be lifted out
-# of this repository later. No native engine is linked here: the speech engine
-# runs in a separate worker program, behind the `Transcriber` trait.
+# No native speech engine is linked here: every backend is a separate
+# program, so a crash in one can't take the engine down.
 
 [features]
 default = ["download", "client"]
@@ -19,6 +18,7 @@ download = ["dep:reqwest", "dep:tokio", "dep:sha2", "dep:tar", "dep:bzip2", "dep
 client = ["dep:tokio"]
 
 [dependencies]
+bulbul-engine-protocol = { workspace = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

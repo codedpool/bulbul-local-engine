@@ -92,6 +92,7 @@ name = "bulbul-engine-core"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
+ "bulbul-engine-protocol",
  "bzip2 0.6.1",
  "flate2",
  "fs4",
