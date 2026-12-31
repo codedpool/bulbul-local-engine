@@ -17,6 +17,7 @@ import os
 import sys
 import tarfile
 import tempfile
+import time
 import zipfile
 
 from build_menu import download, release_assets, sha256_file
@@ -69,7 +70,7 @@ def main():
     if current["components"] == built:
         print("nothing changed")
         return
-    current.update(version=current["version"] + 1, components=built)
+    current.update(version=max(current["version"] + 1, int(time.time())), components=built)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(current, f, indent=2)
         f.write("\n")

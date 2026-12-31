@@ -17,10 +17,11 @@ use crate::engine::verify_manifest;
 use crate::error::{Error, Result};
 use crate::menu::Menu;
 
-/// Where the signed files are published. Unset until the release pipeline and
-/// its signing key exist; until then only the built-in copies are used.
-const BASE_URL: Option<&str> = None;
-const PUBLIC_KEY: Option<&str> = None;
+/// Where the signed files are published, and the key that signs them. The
+/// release workflow sets both when it builds the engine; a local build has
+/// neither and uses only the built-in copies.
+const BASE_URL: Option<&str> = option_env!("BULBUL_ENGINE_CATALOG_URL");
+const PUBLIC_KEY: Option<&str> = option_env!("BULBUL_ENGINE_PUBLIC_KEY");
 
 /// Far more than either file needs.
 const MAX_BYTES: usize = 4 << 20;

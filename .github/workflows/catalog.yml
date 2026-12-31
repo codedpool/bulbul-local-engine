@@ -1,0 +1,43 @@
+name: Menu release
+
+# Publishes a new model menu (and the third-party backend builds) without a new
+# engine. Run "Engine release" at least once first: this keeps the entries for
+# our own backends from what is already published.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write the lists
+        run: |
+          gh release download catalog --pattern components.json --dir published
+          mkdir catalog
+          python3 scripts/release.py components published/components.json catalog/components.json
+          cp crates/core/menu.json catalog/menu.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Sign
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.ENGINE_SIGNING_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.ENGINE_SIGNING_KEY_PASSWORD }}
+        run: |
+          npm install --no-save @tauri-apps/cli@2.13.1
+          for f in catalog/components.json catalog/menu.json; do
+            npx tauri signer sign "$f"
+          done
+      - name: Publish
+        run: gh release upload catalog catalog/* --clobber

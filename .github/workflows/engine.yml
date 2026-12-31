@@ -1,0 +1,181 @@
+name: Engine release
+
+# Builds the sherpa-onnx worker and the engine for the six desktop targets,
+# signs the lists that point at them and publishes everything.
+#
+# Needs, in the repository's settings:
+#   secret   ENGINE_SIGNING_KEY            private key from `tauri signer generate`
+#   secret   ENGINE_SIGNING_KEY_PASSWORD   its password
+#   variable ENGINE_PUBLIC_KEY             the matching public key
+#
+# Program files carry the version in their name and are never replaced: raise
+# the workspace version in Cargo.toml before publishing again.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DOWNLOADS: https://github.com/${{ github.repository }}/releases/download
+
+jobs:
+  workers:
+    strategy:
+      fail-fast: true
+      matrix:
+        include: &targets
+          - { platform: windows-x86_64, os: windows-latest, target: x86_64-pc-windows-msvc, ext: .exe }
+          - { platform: windows-aarch64, os: windows-11-arm, target: aarch64-pc-windows-msvc, ext: .exe }
+          - { platform: macos-aarch64, os: macos-latest, target: aarch64-apple-darwin }
+          # Cross-compiled on Apple silicon and checked under Rosetta.
+          - { platform: macos-x86_64, os: macos-latest, target: x86_64-apple-darwin, run_prefix: arch -x86_64 }
+          - { platform: linux-x86_64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { platform: linux-aarch64, os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Fetch and verify the sherpa-onnx archive
+        shell: bash
+        run: python3 scripts/fetch_sherpa.py ${{ matrix.platform }}
+      - name: Build
+        shell: bash
+        env:
+          SHERPA_ONNX_ARCHIVE_DIR: ${{ github.workspace }}/sherpa-archives
+        run: cargo build --release --locked --target ${{ matrix.target }} -p bulbul-engine-backend-sherpa
+      - name: Make sure Rosetta is available
+        if: matrix.platform == 'macos-x86_64'
+        run: /usr/bin/pgrep oahd >/dev/null || softwareupdate --install-rosetta --agree-to-license
+      - name: Check it runs
+        shell: bash
+        run: |
+          out=$(${{ matrix.run_prefix }} target/${{ matrix.target }}/release/bulbul-engine-sherpa${{ matrix.ext }} --version)
+          echo "$out"
+          echo "$out" | grep -q "^bulbul-engine-sherpa "
+          mkdir -p staged/${{ matrix.platform }}
+          cp target/${{ matrix.target }}/release/bulbul-engine-sherpa${{ matrix.ext }} staged/${{ matrix.platform }}/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-${{ matrix.platform }}
+          path: staged/${{ matrix.platform }}
+          if-no-files-found: error
+
+  backends:
+    needs: workers
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: staged
+          pattern: worker-*
+      - name: Pack the workers and the runner
+        run: |
+          mkdir built
+          for d in staged/worker-*; do mv "$d" "built/${d#staged/worker-}"; done
+          python3 scripts/release.py backends built backends "$DOWNLOADS/engine"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backends
+          path: backends
+          if-no-files-found: error
+
+  engine:
+    needs: backends
+    strategy:
+      fail-fast: true
+      matrix:
+        include: *targets
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: backends
+          path: backends
+      # So a fresh install knows our own backends before its first refresh.
+      - name: Build the component list into the engine
+        shell: bash
+        run: python3 scripts/release.py components backends/own-components.json crates/core/components.json
+      - name: Build
+        shell: bash
+        env:
+          BULBUL_ENGINE_CATALOG_URL: ${{ env.DOWNLOADS }}/catalog
+          BULBUL_ENGINE_PUBLIC_KEY: ${{ vars.ENGINE_PUBLIC_KEY }}
+        run: |
+          test -n "$BULBUL_ENGINE_PUBLIC_KEY" || { echo "the ENGINE_PUBLIC_KEY variable isn't set"; exit 1; }
+          cargo build --release --locked --target ${{ matrix.target }} -p bulbul-engine
+      - name: Make sure Rosetta is available
+        if: matrix.platform == 'macos-x86_64'
+        run: /usr/bin/pgrep oahd >/dev/null || softwareupdate --install-rosetta --agree-to-license
+      - name: Check it runs and speaks protocol 2
+        shell: bash
+        run: |
+          out=$(${{ matrix.run_prefix }} target/${{ matrix.target }}/release/bulbul-engine${{ matrix.ext }} --version)
+          echo "$out"
+          echo "$out" | grep -q "protocol 2"
+          mkdir -p staged/${{ matrix.platform }}
+          cp target/${{ matrix.target }}/release/bulbul-engine${{ matrix.ext }} staged/${{ matrix.platform }}/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-${{ matrix.platform }}
+          path: staged/${{ matrix.platform }}
+          if-no-files-found: error
+
+  publish:
+    needs: engine
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: backends
+          path: backends
+      - uses: actions/download-artifact@v4
+        with:
+          path: staged
+          pattern: engine-*
+      - name: Write the lists
+        run: |
+          mkdir built catalog
+          for d in staged/engine-*; do mv "$d" "built/${d#staged/engine-}"; done
+          python3 scripts/release.py manifest built engine "$DOWNLOADS/engine"
+          python3 scripts/release.py components backends/own-components.json catalog/components.json
+          cp crates/core/menu.json catalog/menu.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Sign
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.ENGINE_SIGNING_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.ENGINE_SIGNING_KEY_PASSWORD }}
+        run: |
+          npm install --no-save @tauri-apps/cli@2.13.1
+          for f in engine/engine-manifest.json catalog/components.json catalog/menu.json; do
+            npx tauri signer sign "$f"
+          done
+      # Programs first, then the lists that point at them.
+      - name: Publish
+        run: |
+          for tag in engine catalog; do
+            gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" \
+              --notes "Downloaded by Bulbul when needed." --prerelease
+          done
+          gh release upload engine engine/*.gz backends/*.gz
+          gh release upload catalog catalog/* --clobber
+          gh release upload engine engine/engine-manifest.json engine/engine-manifest.json.sig --clobber

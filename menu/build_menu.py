@@ -31,6 +31,7 @@ import re
 import sys
 import tarfile
 import tempfile
+import time
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -236,7 +237,7 @@ def main():
     if models == menu["models"]:
         print("nothing changed")
         return
-    menu.update(version=menu["version"] + 1, generated=datetime.date.today().isoformat(),
+    menu.update(version=max(menu["version"] + 1, int(time.time())), generated=datetime.date.today().isoformat(),
                 models=models)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(menu, f, indent=2, ensure_ascii=False)
