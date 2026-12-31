@@ -14,6 +14,10 @@ The menu contains 32 experimental [TinyASR ONNX exports](https://k2-fsa.github.i
 
 For a local release build, check out the pinned sherpa-onnx revision in `target/sherpa-src`, then run `bash scripts/build_sherpa.sh <platform>` from the repository root. Use a platform name from the workflow matrix, such as `windows-x86_64`. Set `SHERPA_ONNX_LIB_DIR` to the absolute path of `target/sherpa-install/lib` before running `cargo build --release --locked --workspace`. The release worker checks the native revision marker. The upstream crate version alone cannot distinguish this source revision from its older release.
 
+## Android
+
+See the [Android arm64 bundle and app packaging instructions](android/README.md) for the verified 0.2.0 workflow artifact.
+
 ## Layout
 
 | Path | What it holds |

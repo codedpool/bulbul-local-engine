@@ -1,0 +1,23 @@
+# Android engine handoff
+
+The [0.2.0 build](https://github.com/codedpool/bulbul-local-engine/actions/runs/52994585230) passed the native dependencies, export and ELF alignment checks. The downloaded ZIP and its contents were verified against the generated checksums.
+
+| Pin | Value |
+|---|---|
+| Engine commit | `061e3ccf5f4c17b85ca4a9885a370c548b630bbc` |
+| Inner ZIP | `bulbul-engine-0.2.0-android-arm64-v8a.zip` |
+| SHA-256 | `e972739fdd7e0c92fee44cdfd27f9d4f98f14c7a0891dfc52cc37215d065517b` |
+
+Run the **Android arm64 engine** workflow on the engine commit to ship. It targets arm64-v8a, API 26 and higher. It builds the Rust core for aarch64-linux-android as a compile check. The app links that crate from the same pinned Git revision. The Rust build output is not a standalone Android app.
+
+The workflow artifact contains an inner versioned ZIP and its SHA-256 file. Keep the verified inner ZIP in release storage before Actions artifacts expire. Pin the engine commit and the inner ZIP digest in the app repository.
+
+## App packaging
+
+1. Fetch the exact inner ZIP in the app build workflow, before Gradle builds the APK or Android App Bundle. Compare its digest with the app's pinned value. Fail if absent or different.
+2. Extract to a clean staging directory and verify `sha256sum -c SHA256SUMS`. Match `build.properties` to the expected commit and ABI.
+3. Include the staged `jniLibs/arm64-v8a` directory in the app's native library inputs. Avoid duplicate copies from previous sherpa packages. Retain the license files. The bundled menu is a catalog, not model weights.
+4. Use the matching sherpa JNI bindings or its C API, and call the exported llama, mtmd and Whisper C APIs through the app bridge in the isolated speech process. The two ggml implementations are private to their respective libraries.
+5. Check packaged library presence and 16 KB ZIP alignment in the final app outputs. The engine workflow checks ELF segments only. Verify on a device during runtime validation.
+
+The app still owns the Android service, JNI bridge, model selection, signing and packaging. No executable code needs to be downloaded by the phone after installation.

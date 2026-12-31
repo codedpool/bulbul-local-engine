@@ -1,5 +1,7 @@
 # Bulbul Engine audit and build record
 
+**0.2.0 update.** The [six desktop builds](https://github.com/codedpool/bulbul-local-engine/actions/runs/52991253341) and [Android arm64 bundle](android/README.md) passed. All six extracted engine binaries contain all 66 menu IDs. Their workers contain the pinned sherpa revision. Android packages five native libraries with 16 KB ELF alignment. No dictation, runtime memory or device tests were performed. The earlier build record below predates TinyASR and Android packaging.
+
 The [desktop build](https://github.com/codedpool/bulbul-local-engine/actions/runs/52950625831) uses [commit 6f34796](https://github.com/codedpool/bulbul-local-engine/commit/6f347964c493d9535deb31c0bab8774f9e2b8167). The earlier run on 9a91079 was stopped after its workers compiled so the patched build could start.
 
 ## Build and distribution
