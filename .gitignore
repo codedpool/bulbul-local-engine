@@ -1,0 +1,17 @@
+# Working documents, kept out of the history
+PLAN.md
+AGENTS.md
+CLAUDE.md
+
+/target/
+**/*.rs.bk
+
+# Downloaded models, engine builds and native archives
+/models/
+/local-stt/
+/sherpa-archives/
+*.gguf
+*.onnx
+
+__pycache__/
+.venv/
