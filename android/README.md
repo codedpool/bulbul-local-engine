@@ -1,14 +1,14 @@
 # Android engine handoff
 
-The [0.3.1 build](https://github.com/codedpool/bulbul-local-engine/actions/runs/53007623313) passed the native dependencies, export and ELF alignment checks. The downloaded ZIP and its contents were verified against the generated checksums. The 22-entry mobile menu includes Vaani Tiny Hindi and Whisper Base Kannada. Use the filtered ZIP menu for offline startup and [refresh signed updates](../INTEGRATION.md#android-and-distribution) through the Android core.
+The [0.3.2 build](https://github.com/codedpool/bulbul-local-engine/actions/runs/53052800574) passed the native dependencies, export and ELF alignment checks. The downloaded ZIP and its contents were verified against the generated checksums. The 22-entry mobile menu includes Vaani Tiny Hindi and Whisper Base Kannada. Use the filtered ZIP menu for offline startup and [refresh signed updates](../INTEGRATION.md#android-and-distribution) through the Android core.
 
 | Pin | Value |
 |---|---|
-| Engine commit | `44cb0eef0a181eae5ab6c133a5c3fe5b114105a6` |
-| Inner ZIP | `bulbul-engine-0.3.1-android-arm64-v8a.zip` |
-| SHA-256 | `6093425155206a0e5761904a9018dc8335b7307331b35d82dc05bb06ef1c8b69` |
+| Engine commit | `fe8645d3330bdfc9b046476d91442bcf8ea86611` |
+| Inner ZIP | `bulbul-engine-0.3.2-android-arm64-v8a.zip` |
+| SHA-256 | `8eb9057b02bfbb54d00c1fa0ac5065d985e929b7ec85079938111f310ad68200` |
 
-Use the [signed ZIP](https://github.com/codedpool/bulbul-local-engine/releases/download/engine/bulbul-engine-0.3.1-android-arm64-v8a.zip) for this pin. For new pins run the Engine release workflow with publishing enabled. It targets arm64-v8a, API 26 and higher. It builds the Rust core for aarch64-linux-android as a compile check. The app links that crate from the same pinned Git revision. The Rust build output is not a standalone Android app.
+Use the [signed ZIP](https://github.com/codedpool/bulbul-local-engine/releases/download/engine/bulbul-engine-0.3.2-android-arm64-v8a.zip) for this pin. For new pins run the Engine release workflow with publishing enabled. It targets arm64-v8a, API 26 and higher. It builds the Rust core for aarch64-linux-android as a compile check. The app links that crate from the same pinned Git revision. The Rust build output is not a standalone Android app.
 
 The workflow artifact contains an inner versioned ZIP and its SHA-256 file. Keep the verified inner ZIP in release storage before Actions artifacts expire. Pin the engine commit and the inner ZIP digest in the app repository.
 

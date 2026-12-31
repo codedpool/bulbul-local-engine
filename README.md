@@ -4,7 +4,7 @@
 
 [Website](https://bulbultypes.xyz) · [Engine downloads](https://github.com/codedpool/bulbul-local-engine/releases/tag/engine) · [Live catalog](https://github.com/codedpool/bulbul-local-engine/releases/tag/catalog) · [Integration guide](INTEGRATION.md) · [Android packaging](android/README.md)
 
-**Release 0.3.1** uses desktop protocol 2. The [release workflow](https://github.com/codedpool/bulbul-local-engine/actions/runs/53007623313) passed all 25 jobs. The bundled catalog contains 94 entries, including 22 selected for Android. These counts include language and precision variants. Hardware benchmarks, transcription accuracy and recovery testing are pending. See the [audit record](AUDIT.md).
+**Release 0.3.2** uses desktop protocol 2. The [release workflow](https://github.com/codedpool/bulbul-local-engine/actions/runs/53052800574) passed all 25 jobs. The bundled catalog contains 94 entries, including 22 selected for Android. These counts include language and precision variants. Hardware benchmarks, transcription accuracy and recovery testing are pending. See the [audit record](AUDIT.md).
 
 ## Where to start
 
@@ -40,7 +40,7 @@ Android ships native code with the app. The mobile menu restricts model download
 
 ## Choosing a speech model
 
-| Backend | Entries in 0.3.1 | Examples |
+| Backend | Entries in 0.3.2 | Examples |
 | --- | ---: | --- |
 | sherpa-onnx | 79 | Moonshine, TinyASR, SenseVoice, SraVaani, IndicConformer |
 | whisper.cpp | 7 | Whisper Small, Large v3, Large v3 Turbo and Indic fine-tunes |
@@ -99,6 +99,8 @@ For hosts starting at 0.3.1, send `stream_start` after loading a model, then `st
 - `stream_cancel` discards the session after any current inference completes.
 
 The desktop host reprocesses the latest audio about every two seconds and commits text near quiet points once the window exceeds eight seconds. This approach works with offline decoders and uses extra CPU. Latency depends on model speed. Android live capture and inference require app-side integration.
+
+Starting in 0.3.2, check the menu entry’s `supports_hotwords` flag before sending a [dictionary](INTEGRATION.md#optional-dictionary-in-032) with batch or live audio.
 
 ## Live catalog and signed updates
 

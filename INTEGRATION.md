@@ -1,4 +1,4 @@
-# Bulbul handoff for 0.3.1
+# Bulbul handoff for 0.3.2
 
 ## Desktop installation
 
