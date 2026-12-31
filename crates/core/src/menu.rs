@@ -56,6 +56,8 @@ pub enum ModelKind {
     W2vBertCtc,
     /// Encoder / decoder / joiner that isn't a NeMo model.
     ZipformerTransducer,
+    /// Telegram TinyASR offline Zipformer and Zapformer exports.
+    TinyAsr,
 }
 
 impl ModelKind {

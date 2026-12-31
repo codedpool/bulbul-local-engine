@@ -24,7 +24,8 @@ pub fn max_chunk_seconds(kind: ModelKind) -> f32 {
     match kind {
         // Hard ~30 s window; leave room for the folded-in tail.
         ModelKind::Whisper => 28.0,
-        ModelKind::Moonshine
+        ModelKind::TinyAsr
+        | ModelKind::Moonshine
         | ModelKind::Qwen3Asr
         | ModelKind::OmnilingualCtc
         | ModelKind::SenseVoice

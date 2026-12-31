@@ -12,5 +12,5 @@ path = "src/main.rs"
 
 [dependencies]
 bulbul-engine-core = { workspace = true }
-# Exact pin: the engine's native libraries come with this version.
-sherpa-onnx = "=2.0.4"
+# scripts/build_sherpa.sh builds the native libraries at this exact revision.
+sherpa-onnx = { git = "https://github.com/k2-fsa/sherpa-onnx.git", rev = "a54ab46e41b8bf0463ef1ea2c5016d36acb3130f" }

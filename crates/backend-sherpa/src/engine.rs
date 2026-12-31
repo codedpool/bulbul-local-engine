@@ -135,7 +135,7 @@ pub fn recognizer_config(spec: &LoadSpec, language: Option<&str>) -> Result<Offl
             };
             model.tokens = Some(path("tokens")?);
         }
-        ModelKind::Transducer | ModelKind::ZipformerTransducer => {
+        ModelKind::Transducer | ModelKind::ZipformerTransducer | ModelKind::TinyAsr => {
             model.transducer = OfflineTransducerModelConfig {
                 encoder: Some(path("encoder")?),
                 decoder: Some(path("decoder")?),
@@ -265,7 +265,12 @@ pub fn recognizer_config(spec: &LoadSpec, language: Option<&str>) -> Result<Offl
         }
     }
 
-    Ok(OfflineRecognizerConfig { model_config: model, ..Default::default() })
+    let mut config = OfflineRecognizerConfig { model_config: model, ..Default::default() };
+    if spec.kind == ModelKind::TinyAsr {
+        // The encoder metadata selects the recurrent RNN-T or TDT decoder.
+        config.decoding_method = Some("greedy_search".into());
+    }
+    Ok(config)
 }
 
 #[cfg(test)]

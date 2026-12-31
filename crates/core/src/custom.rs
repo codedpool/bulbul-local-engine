@@ -43,7 +43,7 @@ fn wants(kind: ModelKind) -> Vec<Want> {
         ModelKind::Whisper | ModelKind::FireRedAsr | ModelKind::Canary | ModelKind::CohereTranscribe => {
             encoder_decoder()
         }
-        ModelKind::Transducer | ModelKind::ZipformerTransducer => vec![
+        ModelKind::Transducer | ModelKind::ZipformerTransducer | ModelKind::TinyAsr => vec![
             file("encoder", &["encoder"], ONNX),
             file("decoder", &["decoder"], ONNX),
             file("joiner", &["joiner"], ONNX),
@@ -153,6 +153,7 @@ pub fn kind_label(kind: ModelKind) -> &'static str {
         ModelKind::Tdnn => "TDNN",
         ModelKind::TelespeechCtc => "TeleSpeech CTC",
         ModelKind::W2vBertCtc => "wav2vec-BERT CTC",
+        ModelKind::TinyAsr => "TinyASR (Zipformer or Zapformer)",
         ModelKind::ZipformerTransducer => "Zipformer transducer",
     }
 }

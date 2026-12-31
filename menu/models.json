@@ -1066,6 +1066,998 @@
         "joiner": "joiner-epoch-99-avg-1.int8.onnx",
         "tokens": "tokens.txt"
       }
+    },
+    {
+      "id": "tinyasr-ja-int8",
+      "name": "TinyASR Japanese (INT8)",
+      "claims": "Telegram TinyASR, offline Zapformer for Japanese.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "ja"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-ja-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-ja-fp32",
+      "name": "TinyASR Japanese (FP32)",
+      "claims": "Telegram TinyASR, offline Zapformer for Japanese.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "ja"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-ja.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-kk-int8",
+      "name": "TinyASR Kazakh (INT8)",
+      "claims": "Telegram TinyASR, offline Zapformer for Kazakh.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "kk"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-kk-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-kk-fp32",
+      "name": "TinyASR Kazakh (FP32)",
+      "claims": "Telegram TinyASR, offline Zapformer for Kazakh.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "kk"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-kk.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-ko-int8",
+      "name": "TinyASR Korean (INT8)",
+      "claims": "Telegram TinyASR, offline Zapformer for Korean.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "ko"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-ko-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-ko-fp32",
+      "name": "TinyASR Korean (FP32)",
+      "claims": "Telegram TinyASR, offline Zapformer for Korean.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "ko"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-ko.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-ky-int8",
+      "name": "TinyASR Kyrgyz (INT8)",
+      "claims": "Telegram TinyASR, offline Zapformer for Kyrgyz.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "ky"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-ky-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-ky-fp32",
+      "name": "TinyASR Kyrgyz (FP32)",
+      "claims": "Telegram TinyASR, offline Zapformer for Kyrgyz.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "ky"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-ky.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-lo-int8",
+      "name": "TinyASR Lao (INT8)",
+      "claims": "Telegram TinyASR, offline Zapformer for Lao.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "lo"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-lo-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-lo-fp32",
+      "name": "TinyASR Lao (FP32)",
+      "claims": "Telegram TinyASR, offline Zapformer for Lao.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "lo"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-lo.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-lt-int8",
+      "name": "TinyASR Lithuanian (INT8)",
+      "claims": "Telegram TinyASR, offline Zapformer for Lithuanian.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "lt"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-lt-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-lt-fp32",
+      "name": "TinyASR Lithuanian (FP32)",
+      "claims": "Telegram TinyASR, offline Zapformer for Lithuanian.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "lt"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-lt.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-lv-int8",
+      "name": "TinyASR Latvian (INT8)",
+      "claims": "Telegram TinyASR, offline Zapformer for Latvian.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "lv"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-lv-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-lv-fp32",
+      "name": "TinyASR Latvian (FP32)",
+      "claims": "Telegram TinyASR, offline Zapformer for Latvian.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "lv"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-lv.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-th-int8",
+      "name": "TinyASR Thai (INT8)",
+      "claims": "Telegram TinyASR, offline Zapformer for Thai.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "th"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-th-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-th-fp32",
+      "name": "TinyASR Thai (FP32)",
+      "claims": "Telegram TinyASR, offline Zapformer for Thai.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "th"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zapformer-th.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-de-int8",
+      "name": "TinyASR German (INT8)",
+      "claims": "Telegram TinyASR, offline Zipformer for German.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "de"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-de-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-de-fp32",
+      "name": "TinyASR German (FP32)",
+      "claims": "Telegram TinyASR, offline Zipformer for German.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "de"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-de.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-en-int8",
+      "name": "TinyASR English (INT8)",
+      "claims": "Telegram TinyASR, offline Zipformer for English.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "en"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-en-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-en-fp32",
+      "name": "TinyASR English (FP32)",
+      "claims": "Telegram TinyASR, offline Zipformer for English.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "en"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-en.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-es-int8",
+      "name": "TinyASR Spanish (INT8)",
+      "claims": "Telegram TinyASR, offline Zipformer for Spanish.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "es"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-es-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-es-fp32",
+      "name": "TinyASR Spanish (FP32)",
+      "claims": "Telegram TinyASR, offline Zipformer for Spanish.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "es"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-es.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-fr-int8",
+      "name": "TinyASR French (INT8)",
+      "claims": "Telegram TinyASR, offline Zipformer for French.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "fr"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-fr-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-fr-fp32",
+      "name": "TinyASR French (FP32)",
+      "claims": "Telegram TinyASR, offline Zipformer for French.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "fr"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-fr.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-it-int8",
+      "name": "TinyASR Italian (INT8)",
+      "claims": "Telegram TinyASR, offline Zipformer for Italian.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "it"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-it-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-it-fp32",
+      "name": "TinyASR Italian (FP32)",
+      "claims": "Telegram TinyASR, offline Zipformer for Italian.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "it"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-it.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-pt-int8",
+      "name": "TinyASR Portuguese (INT8)",
+      "claims": "Telegram TinyASR, offline Zipformer for Portuguese.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "pt"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-pt-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.int8.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-pt-fp32",
+      "name": "TinyASR Portuguese (FP32)",
+      "claims": "Telegram TinyASR, offline Zipformer for Portuguese.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "pt"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-pt.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-zh-hans-int8",
+      "name": "TinyASR Simplified Chinese (INT8)",
+      "claims": "Telegram TinyASR, offline Zipformer for Simplified Chinese.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "zh-hans"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-zh-hans-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-zh-hans-fp32",
+      "name": "TinyASR Simplified Chinese (FP32)",
+      "claims": "Telegram TinyASR, offline Zipformer for Simplified Chinese.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "zh-hans"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-zh-hans.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-zh-hant-int8",
+      "name": "TinyASR Traditional Chinese (INT8)",
+      "claims": "Telegram TinyASR, offline Zipformer for Traditional Chinese.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "zh-hant"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-zh-hant-int8.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.int8.onnx",
+        "joiner": "joiner.int8.onnx",
+        "tokens": "tokens.txt"
+      }
+    },
+    {
+      "id": "tinyasr-zh-hant-fp32",
+      "name": "TinyASR Traditional Chinese (FP32)",
+      "claims": "Telegram TinyASR, offline Zipformer for Traditional Chinese.",
+      "backend": "sherpa",
+      "type": "tiny_asr",
+      "languages": [
+        "zh-hant"
+      ],
+      "multilingual": false,
+      "experimental": true,
+      "min_engine": "0.2.0",
+      "license": {
+        "spdx": "Apache-2.0",
+        "author": "Telegram",
+        "url": "https://huggingface.co/TelegramMessenger/TinyASR#license",
+        "attribution": "Telegram lists Apache-2.0 for the weights. This sherpa-onnx archive includes a GPLv3 LICENSE file.",
+        "converted": true
+      },
+      "archive": {
+        "github": "k2-fsa/sherpa-onnx",
+        "tag": "asr-models",
+        "file": "sherpa-onnx-tiny-asr-zipformer-zh-hant.tar.bz2"
+      },
+      "layout": {
+        "decoder": "decoder.onnx",
+        "encoder": "encoder.onnx",
+        "joiner": "joiner.onnx",
+        "tokens": "tokens.txt"
+      }
     }
   ]
 }
